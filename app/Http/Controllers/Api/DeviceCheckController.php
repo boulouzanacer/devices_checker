@@ -77,6 +77,11 @@ class DeviceCheckController extends Controller
             'activation_code' => $data['activation_code'] ?? $device->activation_code,
         ]);
 
+        // Echantillon de presence : alimente a la fois le record ("pic
+        // simultane") et la moyenne des devices connectes. Enregistre a
+        // chaque heartbeat pour que la moyenne reflete le temps reel.
+        DeviceStat::current()->recordOnlineSample(Device::online()->count());
+
         // Journalise uniquement a l'entree en ligne (transition), pas a
         // chaque heartbeat.
         if (!$wasOnline) {
@@ -86,12 +91,6 @@ class DeviceCheckController extends Controller
                     ? 'Connexion refusée : device bloqué (mode évaluation).'
                     : 'Connexion signalée par l\'application.',
                 $request->ip());
-
-            // Le nombre de devices connectes ne peut augmenter que lors d'une
-            // entree en ligne : on met donc a jour le record ("pic simultane")
-            // uniquement sur cette transition, afin d'eviter un COUNT a chaque
-            // heartbeat.
-            DeviceStat::current()->recordOnlinePeak(Device::online()->count());
         }
 
         return response()->json([

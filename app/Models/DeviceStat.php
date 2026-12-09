@@ -12,11 +12,15 @@ class DeviceStat extends Model
     protected $fillable = [
         'peak_online',
         'peak_online_at',
+        'online_samples_sum',
+        'online_samples_count',
     ];
 
     protected $casts = [
         'peak_online' => 'integer',
         'peak_online_at' => 'datetime',
+        'online_samples_sum' => 'integer',
+        'online_samples_count' => 'integer',
     ];
 
     /**
@@ -29,20 +33,34 @@ class DeviceStat extends Model
     }
 
     /**
-     * Met a jour le record de connexions simultanees si le nombre courant
-     * depasse l'ancien pic. Retourne true si un nouveau record est enregistre.
+     * Enregistre un nouvel echantillon du nombre de devices connectes :
+     *  - met a jour le record (pic) si le nombre courant le depasse,
+     *  - alimente la moyenne (somme + compteur d'echantillons).
      */
-    public function recordOnlinePeak(int $onlineCount): bool
+    public function recordOnlineSample(int $onlineCount): void
     {
-        if ($onlineCount <= $this->peak_online) {
-            return false;
+        $updates = [
+            'online_samples_sum' => $this->online_samples_sum + $onlineCount,
+            'online_samples_count' => $this->online_samples_count + 1,
+        ];
+
+        if ($onlineCount > $this->peak_online) {
+            $updates['peak_online'] = $onlineCount;
+            $updates['peak_online_at'] = now();
         }
 
-        $this->update([
-            'peak_online' => $onlineCount,
-            'peak_online_at' => now(),
-        ]);
+        $this->update($updates);
+    }
 
-        return true;
+    /**
+     * Nombre moyen de devices connectes (arrondi a une decimale).
+     */
+    public function getAverageOnlineAttribute(): float
+    {
+        if ($this->online_samples_count === 0) {
+            return 0.0;
+        }
+
+        return round($this->online_samples_sum / $this->online_samples_count, 1);
     }
 }

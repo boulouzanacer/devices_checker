@@ -17,6 +17,7 @@ class StatisticsController extends Controller
         $data = [
             'peakOnline' => $stats->peak_online,
             'peakOnlineAt' => $stats->peak_online_at,
+            'averageOnline' => $stats->average_online,
             'totalDevices' => Device::count(),
             // "Active" = device active (code d'activation renseigne).
             'totalActive' => Device::where('activation_code', '>', 0)->count(),

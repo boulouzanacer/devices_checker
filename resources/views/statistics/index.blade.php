@@ -12,7 +12,7 @@
     </div>
 
     <!-- Cartes (tableau de bord) -->
-    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
         <!-- Top online : pic simultané + date/heure -->
         <div class="aspect-square rounded-2xl bg-gradient-to-br from-indigo-600 to-indigo-500 text-white p-5 flex flex-col justify-between shadow-lg">
             <div class="flex items-start justify-between">
@@ -29,6 +29,21 @@
                 @else
                     Aucune donnée
                 @endif
+            </div>
+        </div>
+
+        <!-- Moyenne online -->
+        <div class="aspect-square rounded-2xl bg-gradient-to-br from-violet-600 to-violet-500 text-white p-5 flex flex-col justify-between shadow-lg">
+            <div class="flex items-start justify-between">
+                <span class="text-xs uppercase tracking-wider font-semibold opacity-90">Moyenne Online</span>
+                <i class="fa-solid fa-chart-line opacity-80"></i>
+            </div>
+            <div>
+                <div class="text-5xl font-bold leading-none">{{ $averageOnline }}</div>
+                <div class="text-xs opacity-90 mt-2">Devices en ligne</div>
+            </div>
+            <div class="text-xs opacity-90 leading-tight">
+                <i class="fa-solid fa-calculator mr-1"></i>Moyenne sur la période
             </div>
         </div>
 
