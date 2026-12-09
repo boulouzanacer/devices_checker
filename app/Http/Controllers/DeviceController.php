@@ -36,6 +36,15 @@ class DeviceController extends Controller
             $query->where('app_version', $version);
         }
 
+        // Filtre de presence : en ligne / hors ligne.
+        if ($presence = $request->input('presence')) {
+            if ($presence === 'online') {
+                $query->online();
+            } elseif ($presence === 'offline') {
+                $query->offline();
+            }
+        }
+
         if ($activation = $request->input('activation')) {
             if ($activation === 'active') {
                 $query->where('activation_code', '>', 0);

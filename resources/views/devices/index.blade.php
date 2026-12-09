@@ -36,6 +36,11 @@
             <option value="active" {{ request('activation') === 'active' ? 'selected' : '' }}>Activé</option>
             <option value="absent" {{ request('activation') === 'absent' ? 'selected' : '' }}>Absent</option>
         </select>
+        <select name="presence" class="border border-gray-200 rounded-lg px-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="">All presence</option>
+            <option value="online" {{ request('presence') === 'online' ? 'selected' : '' }}>Online</option>
+            <option value="offline" {{ request('presence') === 'offline' ? 'selected' : '' }}>Offline</option>
+        </select>
         <span class="text-sm text-gray-500 ml-auto">{{ $total }} total</span>
     </form>
 

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Device;
 use App\Models\DeviceHistory;
+use App\Models\DeviceStat;
 use App\Models\Revendeur;
 use Illuminate\Http\Request;
 
@@ -85,6 +86,12 @@ class DeviceCheckController extends Controller
                     ? 'Connexion refusée : device bloqué (mode évaluation).'
                     : 'Connexion signalée par l\'application.',
                 $request->ip());
+
+            // Le nombre de devices connectes ne peut augmenter que lors d'une
+            // entree en ligne : on met donc a jour le record ("pic simultane")
+            // uniquement sur cette transition, afin d'eviter un COUNT a chaque
+            // heartbeat.
+            DeviceStat::current()->recordOnlinePeak(Device::online()->count());
         }
 
         return response()->json([

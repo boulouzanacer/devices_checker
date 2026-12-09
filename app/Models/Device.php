@@ -70,4 +70,37 @@ class Device extends Model
     {
         return $query->where('is_blocked', false);
     }
+
+    /**
+     * Devices actuellement en ligne. Meme logique que l'accesseur is_online,
+     * mais exprimee en SQL pour permettre le filtrage et le comptage.
+     */
+    public function scopeOnline($query)
+    {
+        $cutoff = now()->subMinutes(self::ONLINE_WINDOW_MINUTES);
+
+        return $query->whereNotNull('last_seen')
+            ->where('last_seen', '>', $cutoff)
+            ->where(function ($q) {
+                $q->whereNull('last_disconnect')
+                    ->orWhereColumn('last_disconnect', '<', 'last_seen');
+            });
+    }
+
+    /**
+     * Complement exact du scope online (devices hors ligne).
+     */
+    public function scopeOffline($query)
+    {
+        $cutoff = now()->subMinutes(self::ONLINE_WINDOW_MINUTES);
+
+        return $query->where(function ($q) use ($cutoff) {
+            $q->whereNull('last_seen')
+                ->orWhere('last_seen', '<=', $cutoff)
+                ->orWhere(function ($q2) {
+                    $q2->whereNotNull('last_disconnect')
+                        ->whereColumn('last_disconnect', '>=', 'last_seen');
+                });
+        });
+    }
 }
