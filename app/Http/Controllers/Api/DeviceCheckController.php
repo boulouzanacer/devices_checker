@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Device;
 use App\Models\DeviceHistory;
 use App\Models\DeviceStat;
+use App\Models\DeviceStatSample;
 use App\Models\Revendeur;
 use Illuminate\Http\Request;
 
@@ -81,6 +82,10 @@ class DeviceCheckController extends Controller
         // simultane") et la moyenne des devices connectes. Enregistre a
         // chaque heartbeat pour que la moyenne reflete le temps reel.
         DeviceStat::current()->recordOnlineSample(Device::online()->count());
+
+        // Point de mesure de la serie temporelle (graphe). Limite a une
+        // mesure par minute pour ne pas surcharger la base.
+        DeviceStatSample::capture();
 
         // Journalise uniquement a l'entree en ligne (transition), pas a
         // chaque heartbeat.

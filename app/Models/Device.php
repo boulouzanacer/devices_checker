@@ -72,6 +72,24 @@ class Device extends Model
     }
 
     /**
+     * Devices actives (code d'activation renseigne).
+     */
+    public function scopeActivated($query)
+    {
+        return $query->where('activation_code', '>', 0);
+    }
+
+    /**
+     * Devices non actives ("Absent" : aucun code d'activation).
+     */
+    public function scopeNotActivated($query)
+    {
+        return $query->where(function ($q) {
+            $q->whereNull('activation_code')->orWhere('activation_code', 0);
+        });
+    }
+
+    /**
      * Devices actuellement en ligne. Meme logique que l'accesseur is_online,
      * mais exprimee en SQL pour permettre le filtrage et le comptage.
      */

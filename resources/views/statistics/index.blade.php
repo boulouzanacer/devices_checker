@@ -95,4 +95,94 @@
             <div class="text-xs text-gray-400">Devices en liste noire</div>
         </div>
     </div>
+
+    <!-- Graphe d'évolution dans le temps -->
+    <div class="mt-6 bg-white rounded-2xl border border-gray-200 p-6 shadow-sm">
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg font-semibold text-gray-800">Évolution dans le temps</h2>
+            <span class="text-xs text-gray-400">
+                <i class="fa-solid fa-rotate mr-1"></i>Actualisation automatique (30 s)
+            </span>
+        </div>
+        <div class="h-80">
+            <canvas id="statsChart"></canvas>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script>
+        (function () {
+            var seriesUrl = @json(route('statistics.series'));
+            var chart = null;
+
+            function render(data) {
+                var ctx = document.getElementById('statsChart');
+                if (!ctx || typeof Chart === 'undefined') return;
+
+                if (chart) { chart.destroy(); }
+
+                chart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: data.labels,
+                        datasets: [
+                            {
+                                label: 'Moyen Online',
+                                data: data.online,
+                                borderColor: '#7c3aed',
+                                backgroundColor: 'rgba(124, 58, 237, 0.12)',
+                                fill: true,
+                                tension: 0.35,
+                                pointRadius: 0,
+                                borderWidth: 2
+                            },
+                            {
+                                label: 'Total Active',
+                                data: data.active,
+                                borderColor: '#059669',
+                                backgroundColor: 'rgba(5, 150, 105, 0.12)',
+                                fill: false,
+                                tension: 0.35,
+                                pointRadius: 0,
+                                borderWidth: 2
+                            },
+                            {
+                                label: 'Total Absent',
+                                data: data.absent,
+                                borderColor: '#d97706',
+                                backgroundColor: 'rgba(217, 119, 6, 0.12)',
+                                fill: false,
+                                tension: 0.35,
+                                pointRadius: 0,
+                                borderWidth: 2
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: { mode: 'index', intersect: false },
+                        plugins: { legend: { position: 'bottom' } },
+                        scales: {
+                            y: { beginAtZero: true, ticks: { precision: 0 } },
+                            x: { ticks: { maxTicksLimit: 12 } }
+                        }
+                    }
+                });
+            }
+
+            function load() {
+                fetch(seriesUrl, { headers: { 'Accept': 'application/json' } })
+                    .then(function (r) { return r.json(); })
+                    .then(render)
+                    .catch(function () {});
+            }
+
+            load();
+            // Rafraichissement du graphe toutes les 30 s (onglet visible uniquement).
+            setInterval(function () {
+                if (document.visibilityState === 'visible') { load(); }
+            }, 30000);
+        })();
+    </script>
 @endsection

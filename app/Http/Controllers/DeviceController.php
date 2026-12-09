@@ -47,11 +47,9 @@ class DeviceController extends Controller
 
         if ($activation = $request->input('activation')) {
             if ($activation === 'active') {
-                $query->where('activation_code', '>', 0);
+                $query->activated();
             } elseif ($activation === 'absent') {
-                $query->where(function ($q) {
-                    $q->whereNull('activation_code')->orWhere('activation_code', 0);
-                });
+                $query->notActivated();
             }
         }
 

@@ -34,6 +34,7 @@ Route::middleware('auth')->group(function () {
 
     // Statistiques : tableau de bord (chiffres cles + pic de connexions).
     Route::get('/statistiques', [StatisticsController::class, 'index'])->name('statistics.index');
+    Route::get('/statistiques/series', [StatisticsController::class, 'series'])->name('statistics.series');
 
     Route::get('/parametres', [SettingsController::class, 'index'])->name('settings.index');
 
