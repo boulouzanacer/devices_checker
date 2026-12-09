@@ -47,7 +47,8 @@ class DeviceController extends Controller
         }
 
         $devices = $query->orderByDesc('last_seen')->paginate(50)->withQueryString();
-        $total = Device::count();
+        // Total des devices correspondant aux filtres actifs (et non le total global).
+        $total = $devices->total();
         $revendeurs = Revendeur::orderBy('name')->pluck('name');
         $versions = Device::whereNotNull('app_version')
             ->where('app_version', '!=', '')
