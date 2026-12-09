@@ -25,6 +25,17 @@
             <option value="active" {{ request('status') === 'active' ? 'selected' : '' }}>Active</option>
             <option value="blocked" {{ request('status') === 'blocked' ? 'selected' : '' }}>Blocked</option>
         </select>
+        <select name="version" class="border border-gray-200 rounded-lg px-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="">All versions</option>
+            @foreach($versions as $v)
+                <option value="{{ $v }}" {{ request('version') === $v ? 'selected' : '' }}>v{{ $v }}</option>
+            @endforeach
+        </select>
+        <select name="activation" class="border border-gray-200 rounded-lg px-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="">All activations</option>
+            <option value="active" {{ request('activation') === 'active' ? 'selected' : '' }}>Activé</option>
+            <option value="absent" {{ request('activation') === 'absent' ? 'selected' : '' }}>Absent</option>
+        </select>
         <span class="text-sm text-gray-500 ml-auto">{{ $total }} total</span>
     </form>
 

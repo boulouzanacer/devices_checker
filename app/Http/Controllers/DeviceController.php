@@ -32,11 +32,30 @@ class DeviceController extends Controller
             }
         }
 
+        if ($version = $request->input('version')) {
+            $query->where('app_version', $version);
+        }
+
+        if ($activation = $request->input('activation')) {
+            if ($activation === 'active') {
+                $query->where('activation_code', '>', 0);
+            } elseif ($activation === 'absent') {
+                $query->where(function ($q) {
+                    $q->whereNull('activation_code')->orWhere('activation_code', 0);
+                });
+            }
+        }
+
         $devices = $query->orderByDesc('last_seen')->paginate(15)->withQueryString();
         $total = Device::count();
         $revendeurs = Revendeur::orderBy('name')->pluck('name');
+        $versions = Device::whereNotNull('app_version')
+            ->where('app_version', '!=', '')
+            ->distinct()
+            ->orderByDesc('app_version')
+            ->pluck('app_version');
 
-        return view('devices.index', compact('devices', 'total', 'revendeurs'));
+        return view('devices.index', compact('devices', 'total', 'revendeurs', 'versions'));
     }
 
     public function create()
