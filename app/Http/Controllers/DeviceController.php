@@ -46,7 +46,7 @@ class DeviceController extends Controller
             }
         }
 
-        $devices = $query->orderByDesc('last_seen')->paginate(15)->withQueryString();
+        $devices = $query->orderByDesc('last_seen')->paginate(50)->withQueryString();
         $total = Device::count();
         $revendeurs = Revendeur::orderBy('name')->pluck('name');
         $versions = Device::whereNotNull('app_version')
