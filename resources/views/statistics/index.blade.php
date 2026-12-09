@@ -101,11 +101,14 @@
         <div class="flex items-center justify-between mb-4">
             <h2 class="text-lg font-semibold text-gray-800">Évolution dans le temps</h2>
             <span class="text-xs text-gray-400">
-                <i class="fa-solid fa-rotate mr-1"></i>Actualisation automatique (30 s)
+                <i class="fa-solid fa-rotate mr-1"></i>Actualisation automatique (5 s)
             </span>
         </div>
-        <div class="h-80">
+        <div class="h-80 relative">
             <canvas id="statsChart"></canvas>
+            <div id="statsEmpty" class="absolute inset-0 hidden items-center justify-center text-gray-400 text-sm">
+                <i class="fa-solid fa-chart-line mr-2"></i> Aucune donnée pour le moment
+            </div>
         </div>
     </div>
 
@@ -115,13 +118,55 @@
             var seriesUrl = @json(route('statistics.series'));
             var chart = null;
 
+            // Etiquettes directement sur les courbes (façon photo) : le nom de
+            // chaque serie est dessine a l'extremite droite de sa courbe, dans
+            // la couleur de la courbe. Remplace la legende.
+            var endLabelPlugin = {
+                id: 'endLabels',
+                afterDatasetsDraw: function (c) {
+                    var area = c.chartArea;
+                    var ctx = c.ctx;
+                    ctx.save();
+                    ctx.font = 'bold 11px Inter, system-ui, -apple-system, sans-serif';
+                    ctx.textAlign = 'right';
+                    ctx.textBaseline = 'bottom';
+
+                    c.data.datasets.forEach(function (ds, i) {
+                        var meta = c.getDatasetMeta(i);
+                        if (meta.hidden || !meta.data.length) return;
+                        var last = meta.data[meta.data.length - 1];
+                        var x = Math.min(last.x, area.right) - 4;
+                        var y = Math.max(last.y - 6, area.top + 12);
+                        ctx.fillStyle = ds.borderColor;
+                        ctx.fillText(ds.label, x, y);
+                    });
+
+                    ctx.restore();
+                }
+            };
+
             function render(data) {
-                var ctx = document.getElementById('statsChart');
-                if (!ctx || typeof Chart === 'undefined') return;
+                var canvas = document.getElementById('statsChart');
+                var empty = document.getElementById('statsEmpty');
+                if (!canvas || typeof Chart === 'undefined') return;
+
+                var hasData = data.labels && data.labels.length > 0;
+
+                // Etat vide : pas encore de mesure enregistree.
+                if (!hasData) {
+                    if (chart) { chart.destroy(); chart = null; }
+                    canvas.style.display = 'none';
+                    empty.classList.remove('hidden');
+                    empty.classList.add('flex');
+                    return;
+                }
+                canvas.style.display = '';
+                empty.classList.add('hidden');
+                empty.classList.remove('flex');
 
                 if (chart) { chart.destroy(); }
 
-                chart = new Chart(ctx, {
+                chart = new Chart(canvas, {
                     type: 'line',
                     data: {
                         labels: data.labels,
@@ -130,30 +175,33 @@
                                 label: 'Moyen Online',
                                 data: data.online,
                                 borderColor: '#7c3aed',
-                                backgroundColor: 'rgba(124, 58, 237, 0.12)',
+                                backgroundColor: 'rgba(124, 58, 237, 0.08)',
                                 fill: true,
-                                tension: 0.35,
+                                tension: 0.4,
                                 pointRadius: 0,
-                                borderWidth: 2
+                                pointHoverRadius: 4,
+                                borderWidth: 2.5
                             },
                             {
                                 label: 'Total Active',
                                 data: data.active,
                                 borderColor: '#059669',
-                                backgroundColor: 'rgba(5, 150, 105, 0.12)',
+                                backgroundColor: 'transparent',
                                 fill: false,
-                                tension: 0.35,
+                                tension: 0.4,
                                 pointRadius: 0,
+                                pointHoverRadius: 4,
                                 borderWidth: 2
                             },
                             {
                                 label: 'Total Absent',
                                 data: data.absent,
                                 borderColor: '#d97706',
-                                backgroundColor: 'rgba(217, 119, 6, 0.12)',
+                                backgroundColor: 'transparent',
                                 fill: false,
-                                tension: 0.35,
+                                tension: 0.4,
                                 pointRadius: 0,
+                                pointHoverRadius: 4,
                                 borderWidth: 2
                             }
                         ]
@@ -162,12 +210,32 @@
                         responsive: true,
                         maintainAspectRatio: false,
                         interaction: { mode: 'index', intersect: false },
-                        plugins: { legend: { position: 'bottom' } },
+                        layout: { padding: { right: 8, top: 8 } },
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                backgroundColor: 'rgba(17, 24, 39, 0.9)',
+                                padding: 10,
+                                cornerRadius: 8,
+                                displayColors: true
+                            }
+                        },
                         scales: {
-                            y: { beginAtZero: true, ticks: { precision: 0 } },
-                            x: { ticks: { maxTicksLimit: 12 } }
+                            y: {
+                                beginAtZero: true,
+                                ticks: { precision: 0, color: '#9ca3af', maxTicksLimit: 6 },
+                                // Uniquement des fines lignes horizontales, sans cadre.
+                                grid: { color: '#eef0f2', drawTicks: false },
+                                border: { display: false }
+                            },
+                            x: {
+                                ticks: { color: '#9ca3af', maxTicksLimit: 8, autoSkip: true, maxRotation: 0 },
+                                grid: { display: false },
+                                border: { display: false }
+                            }
                         }
-                    }
+                    },
+                    plugins: [endLabelPlugin]
                 });
             }
 
@@ -179,10 +247,10 @@
             }
 
             load();
-            // Rafraichissement du graphe toutes les 30 s (onglet visible uniquement).
+            // Rafraichissement du graphe toutes les 5 s (onglet visible uniquement).
             setInterval(function () {
                 if (document.visibilityState === 'visible') { load(); }
-            }, 30000);
+            }, 5000);
         })();
     </script>
 @endsection
