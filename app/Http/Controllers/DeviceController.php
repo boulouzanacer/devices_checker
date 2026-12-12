@@ -53,7 +53,18 @@ class DeviceController extends Controller
             }
         }
 
-        $devices = $query->orderByDesc('last_seen')->paginate(50)->withQueryString();
+        // Tri "online first" : les devices en ligne d'abord (0), puis les
+        // hors ligne (1). A l'interieur de chaque groupe, le plus recent
+        // (last_seen) en premier.
+        $cutoff = now()->subMinutes(Device::ONLINE_WINDOW_MINUTES);
+        $devices = $query
+            ->orderByRaw(
+                'CASE WHEN last_seen > ? AND (last_disconnect IS NULL OR last_disconnect < last_seen) THEN 0 ELSE 1 END',
+                [$cutoff]
+            )
+            ->orderByDesc('last_seen')
+            ->paginate(50)
+            ->withQueryString();
         // Total des devices correspondant aux filtres actifs (et non le total global).
         $total = $devices->total();
         $revendeurs = Revendeur::orderBy('name')->pluck('name');
