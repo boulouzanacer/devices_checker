@@ -101,7 +101,7 @@
         <div class="flex items-center justify-between mb-4">
             <h2 class="text-lg font-semibold text-gray-800">Évolution dans le temps</h2>
             <span class="text-xs text-gray-400">
-                <i class="fa-solid fa-rotate mr-1"></i>Actualisation automatique (1 s)
+                <i class="fa-solid fa-rotate mr-1"></i>Actualisation automatique (2 s)
             </span>
         </div>
         <div class="h-80 relative">
@@ -203,7 +203,9 @@
                                 borderColor: '#7c3aed',
                                 backgroundColor: 'rgba(124, 58, 237, 0.08)',
                                 fill: true,
-                                tension: 0.4,
+                                // Trait droit : une valeur stable donne une ligne
+                                // horizontale nette (pas de courbe).
+                                tension: 0,
                                 pointRadius: 0,
                                 pointHoverRadius: 4,
                                 borderWidth: 2.5
@@ -264,11 +266,11 @@
             }
 
             load();
-            // Verification toutes les 1 s (onglet visible uniquement). Le graphe
+            // Verification toutes les 2 s (onglet visible uniquement). Le graphe
             // n'est mis a jour que si les donnees ont change.
             setInterval(function () {
                 if (document.visibilityState === 'visible') { load(); }
-            }, 1000);
+            }, 2000);
         })();
     </script>
 @endsection
