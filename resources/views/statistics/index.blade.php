@@ -101,7 +101,7 @@
         <div class="flex items-center justify-between mb-4">
             <h2 class="text-lg font-semibold text-gray-800">Évolution dans le temps</h2>
             <span class="text-xs text-gray-400">
-                <i class="fa-solid fa-rotate mr-1"></i>Actualisation automatique (5 s)
+                <i class="fa-solid fa-rotate mr-1"></i>Actualisation automatique (1 s)
             </span>
         </div>
         <div class="h-80 relative">
@@ -117,6 +117,7 @@
         (function () {
             var seriesUrl = @json(route('statistics.series'));
             var chart = null;
+            var lastSignature = null;
 
             // Etiquettes directement sur les courbes (façon photo) : le nom de
             // chaque serie est dessine a l'extremite droite de sa courbe, dans
@@ -145,6 +146,14 @@
                 }
             };
 
+            function dataSignature(data) {
+                return JSON.stringify({
+                    l: data.labels,
+                    o: data.online,
+                    a: data.average
+                });
+            }
+
             function render(data) {
                 var canvas = document.getElementById('statsChart');
                 var empty = document.getElementById('statsEmpty');
@@ -155,6 +164,7 @@
                 // Etat vide : pas encore de mesure enregistree.
                 if (!hasData) {
                     if (chart) { chart.destroy(); chart = null; }
+                    lastSignature = null;
                     canvas.style.display = 'none';
                     empty.classList.remove('hidden');
                     empty.classList.add('flex');
@@ -164,7 +174,23 @@
                 empty.classList.add('hidden');
                 empty.classList.remove('flex');
 
-                if (chart) { chart.destroy(); }
+                var signature = dataSignature(data);
+
+                // Graphe deja affiche : on met a jour les donnees en place
+                // (sans detruire/redessiner le graphe). Et on ne touche a rien
+                // si rien n'a change : seul le bout du graphe evolue.
+                if (chart) {
+                    if (signature === lastSignature) return;
+                    lastSignature = signature;
+                    chart.data.labels = data.labels;
+                    chart.data.datasets[0].data = data.online;
+                    chart.data.datasets[1].data = data.labels.map(function () { return data.average; });
+                    // 'none' : mise a jour sans animation, sans rechargement visible.
+                    chart.update('none');
+                    return;
+                }
+
+                lastSignature = signature;
 
                 chart = new Chart(canvas, {
                     type: 'line',
@@ -238,10 +264,11 @@
             }
 
             load();
-            // Rafraichissement du graphe toutes les 5 s (onglet visible uniquement).
+            // Verification toutes les 1 s (onglet visible uniquement). Le graphe
+            // n'est mis a jour que si les donnees ont change.
             setInterval(function () {
                 if (document.visibilityState === 'visible') { load(); }
-            }, 5000);
+            }, 1000);
         })();
     </script>
 @endsection
