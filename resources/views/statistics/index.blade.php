@@ -172,7 +172,7 @@
                         labels: data.labels,
                         datasets: [
                             {
-                                label: 'Moyen Online',
+                                label: 'Actual Online',
                                 data: data.online,
                                 borderColor: '#7c3aed',
                                 backgroundColor: 'rgba(124, 58, 237, 0.08)',
@@ -183,25 +183,16 @@
                                 borderWidth: 2.5
                             },
                             {
-                                label: 'Total Active',
-                                data: data.active,
-                                borderColor: '#059669',
+                                // Moyenne : ligne pointillee constante (façon "Average").
+                                label: 'Moyen Online',
+                                data: data.labels.map(function () { return data.average; }),
+                                borderColor: '#9ca3af',
                                 backgroundColor: 'transparent',
+                                borderDash: [5, 5],
                                 fill: false,
-                                tension: 0.4,
+                                tension: 0,
                                 pointRadius: 0,
-                                pointHoverRadius: 4,
-                                borderWidth: 2
-                            },
-                            {
-                                label: 'Total Absent',
-                                data: data.absent,
-                                borderColor: '#d97706',
-                                backgroundColor: 'transparent',
-                                fill: false,
-                                tension: 0.4,
-                                pointRadius: 0,
-                                pointHoverRadius: 4,
+                                pointHoverRadius: 0,
                                 borderWidth: 2
                             }
                         ]

@@ -35,7 +35,8 @@ class StatisticsController extends Controller
 
     /**
      * Serie temporelle (JSON) alimentant le graphe du tableau de bord.
-     * Retourne les derniers points de mesure dans l'ordre chronologique.
+     * Retourne les derniers points de mesure dans l'ordre chronologique,
+     * ainsi que la moyenne des devices connectes (ligne pointillee).
      */
     public function series()
     {
@@ -48,8 +49,7 @@ class StatisticsController extends Controller
         return response()->json([
             'labels' => $samples->map(fn ($s) => $s->captured_at->format('H:i'))->all(),
             'online' => $samples->pluck('online')->all(),
-            'active' => $samples->pluck('active')->all(),
-            'absent' => $samples->pluck('absent')->all(),
+            'average' => DeviceStat::current()->average_online,
         ]);
     }
 }
