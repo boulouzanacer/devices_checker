@@ -106,18 +106,20 @@
         </div>
         <div class="h-80 relative">
             <canvas id="statsChart"></canvas>
-            <div id="statsEmpty" class="absolute inset-0 hidden items-center justify-center text-gray-400 text-sm">
-                <i class="fa-solid fa-chart-line mr-2"></i> Aucune donnée pour le moment
-            </div>
         </div>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
     <script>
         (function () {
             var seriesUrl = @json(route('statistics.series'));
+            var WINDOW_MS = 2 * 60 * 60 * 1000;   // fenetre glissante : 2 h
+            var STEP_MS = 2000;                   // un point toutes les 2 s
             var chart = null;
-            var lastSignature = null;
+            var onlinePoints = [];                // [{ x: ms, y: online }]
+            var averageValue = 0;
+            var seeded = false;
 
             // Etiquettes directement sur les courbes (façon photo) : le nom de
             // chaque serie est dessine a l'extremite droite de sa courbe, dans
@@ -146,74 +148,41 @@
                 }
             };
 
-            function dataSignature(data) {
-                return JSON.stringify({
-                    l: data.labels,
-                    o: data.online,
-                    a: data.average
-                });
+            // La moyenne est une ligne droite constante sur toute la fenetre.
+            function averageLine(now) {
+                return [
+                    { x: now - WINDOW_MS, y: averageValue },
+                    { x: now, y: averageValue }
+                ];
             }
 
-            function render(data) {
-                var canvas = document.getElementById('statsChart');
-                var empty = document.getElementById('statsEmpty');
-                if (!canvas || typeof Chart === 'undefined') return;
-
-                var hasData = data.labels && data.labels.length > 0;
-
-                // Etat vide : pas encore de mesure enregistree.
-                if (!hasData) {
-                    if (chart) { chart.destroy(); chart = null; }
-                    lastSignature = null;
-                    canvas.style.display = 'none';
-                    empty.classList.remove('hidden');
-                    empty.classList.add('flex');
-                    return;
+            function dropOld(cutoff) {
+                while (onlinePoints.length && onlinePoints[0].x < cutoff) {
+                    onlinePoints.shift();
                 }
-                canvas.style.display = '';
-                empty.classList.add('hidden');
-                empty.classList.remove('flex');
+            }
 
-                var signature = dataSignature(data);
-
-                // Graphe deja affiche : on met a jour les donnees en place
-                // (sans detruire/redessiner le graphe). Et on ne touche a rien
-                // si rien n'a change : seul le bout du graphe evolue.
-                if (chart) {
-                    if (signature === lastSignature) return;
-                    lastSignature = signature;
-                    chart.data.labels = data.labels;
-                    chart.data.datasets[0].data = data.online;
-                    chart.data.datasets[1].data = data.labels.map(function () { return data.average; });
-                    // 'none' : mise a jour sans animation, sans rechargement visible.
-                    chart.update('none');
-                    return;
-                }
-
-                lastSignature = signature;
+            function createChart(canvas) {
+                var now = Date.now();
 
                 chart = new Chart(canvas, {
                     type: 'line',
                     data: {
-                        labels: data.labels,
                         datasets: [
                             {
                                 label: 'Actual Online',
-                                data: data.online,
+                                data: onlinePoints,
                                 borderColor: '#7c3aed',
                                 backgroundColor: 'rgba(124, 58, 237, 0.08)',
                                 fill: true,
-                                // Trait droit : une valeur stable donne une ligne
-                                // horizontale nette (pas de courbe).
                                 tension: 0,
                                 pointRadius: 0,
                                 pointHoverRadius: 4,
                                 borderWidth: 2.5
                             },
                             {
-                                // Moyenne : ligne pointillee constante (façon "Average").
                                 label: 'Moyen Online',
-                                data: data.labels.map(function () { return data.average; }),
+                                data: averageLine(now),
                                 borderColor: '#9ca3af',
                                 backgroundColor: 'transparent',
                                 borderDash: [5, 5],
@@ -228,6 +197,7 @@
                     options: {
                         responsive: true,
                         maintainAspectRatio: false,
+                        animation: false,
                         interaction: { mode: 'index', intersect: false },
                         layout: { padding: { right: 8, top: 8 } },
                         plugins: {
@@ -248,6 +218,14 @@
                                 border: { display: false }
                             },
                             x: {
+                                // Axe de temps : fenetre glissante de 2 h.
+                                type: 'time',
+                                min: now - WINDOW_MS,
+                                max: now,
+                                time: {
+                                    tooltipFormat: 'HH:mm:ss',
+                                    displayFormats: { minute: 'HH:mm', hour: 'HH:mm' }
+                                },
                                 ticks: { color: '#9ca3af', maxTicksLimit: 8, autoSkip: true, maxRotation: 0 },
                                 grid: { display: false },
                                 border: { display: false }
@@ -258,6 +236,44 @@
                 });
             }
 
+            function render(data) {
+                var canvas = document.getElementById('statsChart');
+                if (!canvas || typeof Chart === 'undefined') return;
+
+                var now = Date.now();
+                averageValue = data.average || 0;
+
+                // Premier chargement : on initialise l'historique (2 h).
+                if (!seeded) {
+                    seeded = true;
+                    (data.history || []).forEach(function (p) {
+                        onlinePoints.push({ x: p.t, y: p.y });
+                    });
+                    onlinePoints.push({ x: now, y: data.online });
+                    // Au moins deux points pour tracer une ligne des le depart.
+                    if (onlinePoints.length === 1) {
+                        onlinePoints.unshift({ x: now - STEP_MS, y: data.online });
+                    }
+                    dropOld(now - WINDOW_MS);
+
+                    createChart(canvas);
+                    return;
+                }
+
+                // Chargements suivants : le graphe avance d'un point toutes les 2 s,
+                // meme si la valeur ne change pas (ligne droite a valeur constante).
+                onlinePoints.push({ x: now, y: data.online });
+                dropOld(now - WINDOW_MS);
+
+                chart.data.datasets[0].data = onlinePoints;
+                chart.data.datasets[1].data = averageLine(now);
+                chart.options.scales.x.min = now - WINDOW_MS;
+                chart.options.scales.x.max = now;
+
+                // Mise a jour en place, sans animation ni rechargement du graphe.
+                chart.update('none');
+            }
+
             function load() {
                 fetch(seriesUrl, { headers: { 'Accept': 'application/json' } })
                     .then(function (r) { return r.json(); })
@@ -266,11 +282,10 @@
             }
 
             load();
-            // Verification toutes les 2 s (onglet visible uniquement). Le graphe
-            // n'est mis a jour que si les donnees ont change.
+            // Avancement du graphe toutes les 2 s (onglet visible uniquement).
             setInterval(function () {
                 if (document.visibilityState === 'visible') { load(); }
-            }, 2000);
+            }, STEP_MS);
         })();
     </script>
 @endsection

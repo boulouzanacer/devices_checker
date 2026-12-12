@@ -8,8 +8,8 @@ use App\Models\DeviceStatSample;
 
 class StatisticsController extends Controller
 {
-    /** Nombre de points affiches sur le graphe d'evolution. */
-    public const SERIES_POINTS = 120;
+    /** Fenetre de temps affichee sur le graphe (en heures). */
+    public const WINDOW_HOURS = 2;
 
     /**
      * Tableau de bord statistique : cartes avec les chiffres cles.
@@ -35,21 +35,27 @@ class StatisticsController extends Controller
 
     /**
      * Serie temporelle (JSON) alimentant le graphe du tableau de bord.
-     * Retourne les derniers points de mesure dans l'ordre chronologique,
-     * ainsi que la moyenne des devices connectes (ligne pointillee).
+     * Retourne l'historique des mesures sur les 2 dernieres heures (points
+     * horodates) + la valeur courante du nombre d'online et la moyenne.
      */
     public function series()
     {
-        $samples = DeviceStatSample::orderByDesc('captured_at')
-            ->limit(self::SERIES_POINTS)
+        $since = now()->subHours(self::WINDOW_HOURS);
+
+        $history = DeviceStatSample::where('captured_at', '>=', $since)
+            ->orderBy('captured_at')
             ->get()
-            ->reverse()
+            ->map(fn ($s) => [
+                // Millisecondes (format attendu par l'echelle "time" de Chart.js).
+                't' => $s->captured_at->getTimestamp() * 1000,
+                'y' => $s->online,
+            ])
             ->values();
 
         return response()->json([
-            'labels' => $samples->map(fn ($s) => $s->captured_at->format('H:i'))->all(),
-            'online' => $samples->pluck('online')->all(),
+            'history' => $history,
             'average' => DeviceStat::current()->average_online,
+            'online' => Device::online()->count(),
         ]);
     }
 }
