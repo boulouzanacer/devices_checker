@@ -10,7 +10,8 @@ class HistoryController extends Controller
 {
     public function index(Request $request)
     {
-        $query = DeviceHistory::query();
+        // On masque les evenements connexion/deconnexion (trop nombreux).
+        $query = DeviceHistory::query()->whereNotIn('event', DeviceHistory::HIDDEN_EVENTS);
 
         if ($search = $request->input('search')) {
             $query->where(function ($q) use ($search) {
@@ -37,7 +38,7 @@ class HistoryController extends Controller
         }
 
         $histories = $query->orderByDesc('created_at')->paginate(20)->withQueryString();
-        $total = DeviceHistory::count();
+        $total = DeviceHistory::whereNotIn('event', DeviceHistory::HIDDEN_EVENTS)->count();
         $revendeurs = Revendeur::orderBy('name')->pluck('name');
         $events = DeviceHistory::EVENTS;
 

@@ -23,13 +23,17 @@ class DeviceHistory extends Model
      */
     public const EVENTS = [
         'registered' => 'Inscription',
-        'connected' => 'Connexion',
-        'disconnected' => 'Déconnexion',
         'blocked' => 'Bloqué',
         'unblocked' => 'Débloqué',
         'updated' => 'Modification',
         'deleted' => 'Suppression',
     ];
+
+    /**
+     * Evenements retires de l'application (connexion/deconnexion) : ils
+     * etaient trop nombreux. On les masque de l'historique et du filtre.
+     */
+    public const HIDDEN_EVENTS = ['connected', 'disconnected'];
 
     /** Libelle lisible de l'evenement. */
     public function getEventLabelAttribute(): string
