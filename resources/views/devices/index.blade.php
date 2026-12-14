@@ -50,7 +50,7 @@
             <table class="w-full text-sm">
                 <thead>
                     <tr class="text-left text-gray-500 text-xs uppercase tracking-wider border-b border-gray-200">
-                        <th class="px-6 py-4 font-semibold">Device</th>
+                        <th class="px-6 py-4 font-semibold w-[1%] whitespace-nowrap">Device</th>
                         <th class="px-6 py-4 font-semibold">Application</th>
                         <th class="px-6 py-4 font-semibold">Version</th>
                         <th class="px-6 py-4 font-semibold">System</th>
@@ -66,7 +66,7 @@
                 <tbody class="divide-y divide-gray-100">
                     @forelse($devices as $device)
                         <tr class="hover:bg-gray-50 transition">
-                            <td class="px-6 py-4">
+                            <td class="px-6 py-4 whitespace-nowrap">
                                 <div class="font-semibold {{ $device->is_blocked ? 'text-red-600' : 'text-gray-900' }}">{{ $device->name ?: $device->device_id }}</div>
                                 <div class="text-xs font-mono {{ $device->is_blocked ? 'text-red-500' : 'text-gray-400' }}">{{ $device->device_id }}</div>
                             </td>
@@ -92,15 +92,12 @@
                                 @endif
                             </td>
                             <td class="px-6 py-4">
-                                @if($device->device_model || $device->device_brand || $device->device_manufacturer)
+                                @if($device->device_model || $device->device_brand)
                                     <div class="text-xs font-semibold text-gray-900">
                                         <i class="fa-solid fa-mobile-screen text-gray-400"></i> {{ $device->device_model ?: '—' }}
                                     </div>
                                     @if($device->device_brand)
                                         <div class="text-xs text-gray-500">{{ $device->device_brand }}</div>
-                                    @endif
-                                    @if($device->device_manufacturer)
-                                        <div class="text-xs text-gray-400">{{ $device->device_manufacturer }}</div>
                                     @endif
                                 @else
                                     <span class="text-gray-300">—</span>
