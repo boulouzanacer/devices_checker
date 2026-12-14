@@ -22,7 +22,7 @@ class DeviceCheckController extends Controller
             'device_id' => ['required', 'string', 'max:100'],
             'revendeur' => ['nullable', 'string', 'max:100'],
             'app_version' => ['nullable', 'string', 'max:50'],
-            'package_name' => ['nullable', 'string', 'max:100'],
+            'android_version' => ['nullable', 'string', 'max:50'],
             'app_name' => ['nullable', 'string', 'max:100'],
             // Code d'activation envoye par l'application mobile (0 = non activee).
             // Champ optionnel pour rester compatible avec les anciennes versions.
@@ -41,7 +41,7 @@ class DeviceCheckController extends Controller
                 'device_id' => $data['device_id'],
                 'revendeur' => $data['revendeur'] ?? null,
                 'app_version' => $data['app_version'] ?? null,
-                'package_name' => $data['package_name'] ?? null,
+                'android_version' => $data['android_version'] ?? null,
                 'app_name' => $data['app_name'] ?? null,
                 'activation_code' => $data['activation_code'] ?? 0,
                 'is_blocked' => false,
@@ -65,7 +65,7 @@ class DeviceCheckController extends Controller
             'heartbeat_count' => $device->heartbeat_count + 1,
             'revendeur' => $data['revendeur'] ?? $device->revendeur,
             'app_version' => $data['app_version'] ?? $device->app_version,
-            'package_name' => $data['package_name'] ?? $device->package_name,
+            'android_version' => $data['android_version'] ?? $device->android_version,
             'app_name' => $data['app_name'] ?? $device->app_name,
             'activation_code' => $data['activation_code'] ?? $device->activation_code,
         ]);

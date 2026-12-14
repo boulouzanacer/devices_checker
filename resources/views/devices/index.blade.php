@@ -84,8 +84,10 @@
                                 @else
                                     <span class="text-gray-300">—</span>
                                 @endif
-                                @if($device->package_name)
-                                    <div class="text-xs text-gray-400 font-mono break-all mt-1">{{ $device->package_name }}</div>
+                                @if($device->android_version)
+                                    <div class="text-xs text-gray-500 mt-1">
+                                        <i class="fa-brands fa-android text-green-600"></i> Android : {{ $device->android_version }}
+                                    </div>
                                 @endif
                             </td>
                             <td class="px-6 py-4">
@@ -271,8 +273,8 @@
                             <dd class="text-gray-900">{{ $device->app_version ?: '—' }}</dd>
                         </div>
                         <div>
-                            <dt class="text-gray-400 uppercase text-xs tracking-wider mb-1">Package</dt>
-                            <dd class="text-gray-900 font-mono text-xs break-all">{{ $device->package_name ?: '—' }}</dd>
+                            <dt class="text-gray-400 uppercase text-xs tracking-wider mb-1">Version Android</dt>
+                            <dd class="text-gray-900">{{ $device->android_version ?: '—' }}</dd>
                         </div>
                         <div>
                             <dt class="text-gray-400 uppercase text-xs tracking-wider mb-1">Code d'activation</dt>

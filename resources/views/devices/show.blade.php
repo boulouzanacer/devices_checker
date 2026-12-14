@@ -49,8 +49,8 @@
                     <dd class="text-gray-900">{{ $device->app_version ?: '—' }}</dd>
                 </div>
                 <div>
-                    <dt class="text-gray-400 uppercase text-xs tracking-wider mb-1">Package</dt>
-                    <dd class="text-gray-900 font-mono text-xs">{{ $device->package_name ?: '—' }}</dd>
+                    <dt class="text-gray-400 uppercase text-xs tracking-wider mb-1">Version Android</dt>
+                    <dd class="text-gray-900">{{ $device->android_version ?: '—' }}</dd>
                 </div>
                 <div>
                     <dt class="text-gray-400 uppercase text-xs tracking-wider mb-1">Première connexion</dt>

@@ -19,7 +19,7 @@ class Device extends Model
         'last_disconnect',
         'heartbeat_count',
         'app_version',
-        'package_name',
+        'android_version',
         'app_name',
         'activation_code',
     ];
