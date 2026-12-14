@@ -23,6 +23,9 @@ class DeviceCheckController extends Controller
             'revendeur' => ['nullable', 'string', 'max:100'],
             'app_version' => ['nullable', 'string', 'max:50'],
             'android_version' => ['nullable', 'string', 'max:50'],
+            'device_model' => ['nullable', 'string', 'max:100'],
+            'device_manufacturer' => ['nullable', 'string', 'max:100'],
+            'device_brand' => ['nullable', 'string', 'max:100'],
             'app_name' => ['nullable', 'string', 'max:100'],
             // Code d'activation envoye par l'application mobile (0 = non activee).
             // Champ optionnel pour rester compatible avec les anciennes versions.
@@ -42,6 +45,9 @@ class DeviceCheckController extends Controller
                 'revendeur' => $data['revendeur'] ?? null,
                 'app_version' => $data['app_version'] ?? null,
                 'android_version' => $data['android_version'] ?? null,
+                'device_model' => $data['device_model'] ?? null,
+                'device_manufacturer' => $data['device_manufacturer'] ?? null,
+                'device_brand' => $data['device_brand'] ?? null,
                 'app_name' => $data['app_name'] ?? null,
                 'activation_code' => $data['activation_code'] ?? 0,
                 'is_blocked' => false,
@@ -66,6 +72,9 @@ class DeviceCheckController extends Controller
             'revendeur' => $data['revendeur'] ?? $device->revendeur,
             'app_version' => $data['app_version'] ?? $device->app_version,
             'android_version' => $data['android_version'] ?? $device->android_version,
+            'device_model' => $data['device_model'] ?? $device->device_model,
+            'device_manufacturer' => $data['device_manufacturer'] ?? $device->device_manufacturer,
+            'device_brand' => $data['device_brand'] ?? $device->device_brand,
             'app_name' => $data['app_name'] ?? $device->app_name,
             'activation_code' => $data['activation_code'] ?? $device->activation_code,
         ]);

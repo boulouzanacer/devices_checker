@@ -53,6 +53,7 @@
                         <th class="px-6 py-4 font-semibold">Device</th>
                         <th class="px-6 py-4 font-semibold">Application</th>
                         <th class="px-6 py-4 font-semibold">Version</th>
+                        <th class="px-6 py-4 font-semibold">System</th>
                         <th class="px-6 py-4 font-semibold">Activation</th>
                         <th class="px-6 py-4 font-semibold">Reseller</th>
                         <th class="px-6 py-4 font-semibold">Status</th>
@@ -88,6 +89,21 @@
                                     <div class="text-xs text-gray-500 mt-1">
                                         <i class="fa-brands fa-android text-green-600"></i> Android : {{ $device->android_version }}
                                     </div>
+                                @endif
+                            </td>
+                            <td class="px-6 py-4">
+                                @if($device->device_model || $device->device_brand || $device->device_manufacturer)
+                                    <div class="text-xs font-semibold text-gray-900">
+                                        <i class="fa-solid fa-mobile-screen text-gray-400"></i> {{ $device->device_model ?: '—' }}
+                                    </div>
+                                    @if($device->device_brand)
+                                        <div class="text-xs text-gray-500">{{ $device->device_brand }}</div>
+                                    @endif
+                                    @if($device->device_manufacturer)
+                                        <div class="text-xs text-gray-400">{{ $device->device_manufacturer }}</div>
+                                    @endif
+                                @else
+                                    <span class="text-gray-300">—</span>
                                 @endif
                             </td>
                             <td class="px-6 py-4">
@@ -180,7 +196,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="10" class="px-6 py-12 text-center text-gray-400">
+                            <td colspan="11" class="px-6 py-12 text-center text-gray-400">
                                 <i class="fa-solid fa-inbox text-3xl mb-2"></i>
                                 <p>Aucun device enregistré.</p>
                             </td>

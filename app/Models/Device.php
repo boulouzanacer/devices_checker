@@ -20,6 +20,9 @@ class Device extends Model
         'heartbeat_count',
         'app_version',
         'android_version',
+        'device_model',
+        'device_manufacturer',
+        'device_brand',
         'app_name',
         'activation_code',
     ];
