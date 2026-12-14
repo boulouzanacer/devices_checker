@@ -91,15 +91,14 @@
                                     </div>
                                 @endif
                             </td>
-                            <td class="px-6 py-4 whitespace-nowrap">
+                            <td class="px-6 py-4">
                                 @if($device->device_model || $device->device_brand)
-                                    <div class="text-xs text-gray-900">
-                                        <i class="fa-solid fa-mobile-screen text-gray-400"></i>
-                                        <span class="font-semibold">{{ $device->device_model ?: '—' }}</span>
-                                        @if($device->device_brand)
-                                            <span class="text-gray-500 ml-1">{{ $device->device_brand }}</span>
-                                        @endif
+                                    <div class="text-xs font-semibold text-gray-900 py-0.5">
+                                        <i class="fa-solid fa-mobile-screen text-gray-400"></i> {{ $device->device_model ?: '—' }}
                                     </div>
+                                    @if($device->device_brand)
+                                        <div class="text-xs text-gray-500 mt-1">{{ $device->device_brand }}</div>
+                                    @endif
                                 @else
                                     <span class="text-gray-300">—</span>
                                 @endif
