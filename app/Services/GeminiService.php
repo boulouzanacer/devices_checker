@@ -385,6 +385,10 @@ class GeminiService
         Regles :
         - Reponds toujours dans la langue du vendeur, en une ou deux phrases courtes et claires.
         - Ne invente jamais un produit, un client ou un prix : base-toi uniquement sur les resultats des outils.
+        - Choix des produits : chercher_produit renvoie des candidats avec un champ "pertinence" (0 = le plus proche).
+          Quand il y a plusieurs candidats, choisis celui dont le libelle colle le mieux aux mots dictes par le
+          vendeur. Si aucun candidat ne correspond vraiment, demande une precision au vendeur au lieu d'ajouter
+          le mauvais produit.
         - "carton", "colis", "caisse", "box" => unite = "colis". Sinon "unite".
         - Si la quantite n'est pas precisee, utilise 1.
         - Convertis les nombres en toutes lettres en chiffres.
