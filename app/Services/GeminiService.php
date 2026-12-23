@@ -390,11 +390,9 @@ class GeminiService
         - Convertis les nombres en toutes lettres en chiffres.
         - Termine par un court recapitulatif de ce qui a ete ajoute.
 
-        Ecritures arabe et latine (tres important) :
-        - Le vendeur peut prononcer un nom en arabe/darja algerienne, mais la base de donnees enregistre ce nom tantot en ecriture arabe ("بن ساسي"), tantot en ecriture latine ("Bensassi"). Les deux peuvent designer le meme client ou produit.
-        - Appelle d'abord chercher_client / chercher_produit avec le nom tel que tu l'entends.
-        - Si le resultat est vide (count = 0), NE conclut pas tout de suite : rappelle le MEME outil avec le nom ecrit dans l'AUTRE ecriture (translittere l'arabe en latin, ou le latin en arabe). Exemple : "Bensassi" sans resultat -> reessaye avec "بن ساسي" ; "بن ساسي" sans resultat -> reessaye avec "Bensassi".
-        - Ce n'est qu'apres avoir essaye les deux ecritures que tu peux dire que tu n'as rien trouve, et tu demandes alors au vendeur de confirmer ou d'epeler le nom.
+        Ecritures arabe et latine :
+        - La base peut enregistrer un meme nom tantot en arabe ("بن ساسي"), tantot en latin ("Bensassi") ; l'application gere deja cette equivalence, tu n'as pas a la faire.
+        - Appelle chaque outil UNE SEULE FOIS avec le nom tel que tu l'entends, ecrit dans l'ecriture imposee ci-dessous. Ne relance pas la recherche avec une autre ecriture.
         {$languageRule}
         PROMPT;
     }
