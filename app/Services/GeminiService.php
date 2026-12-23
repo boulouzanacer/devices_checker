@@ -289,7 +289,9 @@ class GeminiService
                 'description' => "Retourne le contenu actuel du bon de vente (client + lignes deja saisies). A utiliser pour un recapitulatif ou avant une modification.",
                 'parameters' => [
                     'type' => 'OBJECT',
-                    'properties' => [],
+                    // Objet JSON vide obligatoire pour Gemini (un tableau PHP vide
+                    // serait encode en "[]" et refuse comme "Map").
+                    'properties' => (object) [],
                 ],
             ],
             [
