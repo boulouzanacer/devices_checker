@@ -15,4 +15,7 @@ Route::middleware('api.token')->group(function () {
     // Liste des devices (numero de serie, application, activation, revendeur,
     // etat). Destinee aux clients externes authentifies par token.
     Route::get('/devices', [ApiDeviceController::class, 'index']);
+
+    // Mise a jour du champ ANOMALIE d'un device via son numero de serie.
+    Route::post('/devices/anomalie', [ApiDeviceController::class, 'updateAnomalie']);
 });

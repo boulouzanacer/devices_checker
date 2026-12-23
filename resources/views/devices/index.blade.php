@@ -57,6 +57,7 @@
                         <th class="px-6 py-4 font-semibold">Activation</th>
                         <th class="px-6 py-4 font-semibold">Reseller</th>
                         <th class="px-6 py-4 font-semibold">Status</th>
+                        <th class="px-6 py-4 font-semibold">Anomalie</th>
                         <th class="px-6 py-4 font-semibold">Last seen</th>
                         <th class="px-6 py-4 font-semibold">Last disconnect</th>
                         <th class="px-6 py-4 font-semibold">Enabled</th>
@@ -134,6 +135,20 @@
                                     </span>
                                 @endif
                             </td>
+                            <td class="px-6 py-4">
+                                @if($device->anomalie === null)
+                                    {{-- Non encore vérifié (valeur par défaut) --}}
+                                    <span class="text-gray-300">—</span>
+                                @elseif($device->anomalie)
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-red-50 text-red-600">
+                                        <i class="fa-solid fa-triangle-exclamation"></i> OUI
+                                    </span>
+                                @else
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-green-50 text-green-600">
+                                        <i class="fa-solid fa-circle-check"></i> NON
+                                    </span>
+                                @endif
+                            </td>
                             <td class="px-6 py-4 text-gray-600">
                                 @if($device->last_seen)
                                     {{ $device->last_seen->diffForHumans() }}
@@ -193,7 +208,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="11" class="px-6 py-12 text-center text-gray-400">
+                            <td colspan="12" class="px-6 py-12 text-center text-gray-400">
                                 <i class="fa-solid fa-inbox text-3xl mb-2"></i>
                                 <p>Aucun device enregistré.</p>
                             </td>

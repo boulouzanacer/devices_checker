@@ -24,6 +24,7 @@ class Device extends Model
         'device_brand',
         'app_name',
         'activation_code',
+        'anomalie',
     ];
 
     protected $casts = [
@@ -33,6 +34,7 @@ class Device extends Model
         'last_disconnect' => 'datetime',
         'heartbeat_count' => 'integer',
         'activation_code' => 'integer',
+        'anomalie' => 'boolean',
     ];
 
     /**
