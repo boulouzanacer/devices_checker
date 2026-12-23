@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ApiTokenController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BlacklistController;
 use App\Http\Controllers\DeviceController;
@@ -40,6 +41,13 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('admin')->group(function () {
         Route::resource('users', UserController::class);
+
+        // Gestion des tokens d'acces a l'API (reserve aux administrateurs).
+        Route::get('/tokens', [ApiTokenController::class, 'index'])->name('tokens.index');
+        Route::post('/tokens', [ApiTokenController::class, 'store'])->name('tokens.store');
+        Route::post('/tokens/{token}/toggle', [ApiTokenController::class, 'toggle'])->name('tokens.toggle');
+        Route::post('/tokens/{token}/regenerate', [ApiTokenController::class, 'regenerate'])->name('tokens.regenerate');
+        Route::delete('/tokens/{token}', [ApiTokenController::class, 'destroy'])->name('tokens.destroy');
 
         Route::post('/parametres/reinitialiser', [SettingsController::class, 'resetDatabase'])->name('settings.reset');
     });
