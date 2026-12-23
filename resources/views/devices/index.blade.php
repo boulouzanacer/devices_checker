@@ -54,9 +54,9 @@
                         <th class="px-6 py-4 font-semibold">Application</th>
                         <th class="px-6 py-4 font-semibold">Version</th>
                         <th class="px-6 py-4 font-semibold">System</th>
-                        <th class="px-6 py-4 font-semibold">Activation</th>
+                        <th class="px-6 py-4 font-semibold w-[1%] whitespace-nowrap">Activation</th>
                         <th class="px-6 py-4 font-semibold">Reseller</th>
-                        <th class="px-6 py-4 font-semibold">Status</th>
+                        <th class="px-6 py-4 font-semibold w-[1%] whitespace-nowrap">Status</th>
                         <th class="px-6 py-4 font-semibold">Anomalie</th>
                         <th class="px-6 py-4 font-semibold">Last seen</th>
                         <th class="px-6 py-4 font-semibold">Last disconnect</th>
@@ -80,7 +80,7 @@
                                     <span class="text-gray-300">—</span>
                                 @endif
                             </td>
-                            <td class="px-6 py-4">
+                            <td class="px-6 py-4 whitespace-nowrap">
                                 @if($device->app_version)
                                     <span class="inline-block px-2 py-0.5 rounded text-xs font-semibold bg-gray-100 text-gray-700">v{{ $device->app_version }}</span>
                                 @else
