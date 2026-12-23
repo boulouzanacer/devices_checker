@@ -58,6 +58,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/claude-api', [ClaudeApiController::class, 'index'])->name('claude-api.index');
         Route::post('/claude-api', [ClaudeApiController::class, 'update'])->name('claude-api.update');
         Route::post('/claude-api/test', [ClaudeApiController::class, 'test'])->name('claude-api.test');
+        Route::get('/claude-api/models', [ClaudeApiController::class, 'models'])->name('claude-api.models');
 
         Route::post('/parametres/reinitialiser', [SettingsController::class, 'resetDatabase'])->name('settings.reset');
     });

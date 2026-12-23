@@ -20,6 +20,7 @@ use RuntimeException;
 class ClaudeService
 {
     private const API_URL = 'https://api.anthropic.com/v1/messages';
+    private const MODELS_URL = 'https://api.anthropic.com/v1/models';
     private const API_VERSION = '2023-06-01';
     private const TOOL_NAME = 'submit_order_lines';
 
@@ -55,7 +56,6 @@ class ClaudeService
             'tools' => [$this->toolDefinition()],
             // Force Claude a repondre uniquement via l'outil (sortie structuree).
             'tool_choice' => ['type' => 'tool', 'name' => self::TOOL_NAME],
-            'temperature' => 0,
         ];
 
         try {
@@ -139,6 +139,53 @@ class ClaudeService
         $usedModel = $response->json('model') ?? $model;
 
         return ['ok' => true, 'message' => 'Connexion reussie avec le modele ' . $usedModel . '.'];
+    }
+
+    /**
+     * Liste les modeles disponibles pour la cle courante (endpoint /v1/models).
+     * Permet a la rubrique web « Claude API » de proposer les identifiants
+     * a jour (les anciens modeles finissent par etre retires).
+     *
+     * @return array{ok: bool, models: array<int, string>, message: string}
+     */
+    public function listModels(): array
+    {
+        $key = $this->resolve('anthropic_api_key', 'services.anthropic.key');
+        if (empty($key)) {
+            return ['ok' => false, 'models' => [], 'message' => 'Aucune cle API Claude configuree.'];
+        }
+
+        try {
+            $response = Http::withHeaders([
+                'x-api-key' => $key,
+                'anthropic-version' => self::API_VERSION,
+            ])
+                ->timeout(15)
+                ->get(self::MODELS_URL, ['limit' => 100]);
+        } catch (ConnectionException $e) {
+            return ['ok' => false, 'models' => [], 'message' => 'Claude injoignable : ' . $e->getMessage()];
+        }
+
+        if ($response->failed()) {
+            return [
+                'ok' => false,
+                'models' => [],
+                'message' => 'Echec (HTTP ' . $response->status() . ') : ' . $response->body(),
+            ];
+        }
+
+        $models = [];
+        foreach ($response->json('data', []) as $model) {
+            if (! empty($model['id'])) {
+                $models[] = $model['id'];
+            }
+        }
+
+        return [
+            'ok' => true,
+            'models' => $models,
+            'message' => count($models) . ' modele(s) disponible(s).',
+        ];
     }
 
     /**

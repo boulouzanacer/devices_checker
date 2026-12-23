@@ -73,8 +73,13 @@
                     {{-- Modèle --}}
                     <div class="sm:col-span-1">
                         <label class="block text-sm font-medium text-gray-700 mb-1.5">Modèle</label>
-                        <input type="text" name="model" value="{{ old('model', $model) }}" required maxlength="100"
+                        <input type="text" name="model" id="model" list="claude_models" value="{{ old('model', $model) }}" required maxlength="100"
                                class="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <datalist id="claude_models"></datalist>
+                        <button type="button" onclick="loadModels()" class="mt-1.5 text-xs text-indigo-600 hover:underline">
+                            <i class="fa-solid fa-rotate"></i> Charger les modèles disponibles
+                        </button>
+                        <p id="models_hint" class="text-xs text-gray-400 mt-1"></p>
                     </div>
 
                     {{-- Max tokens --}}
@@ -123,5 +128,25 @@
                 icon.className = 'fa-regular fa-eye';
             }
         }
+
+        function loadModels() {
+            var hint = document.getElementById('models_hint');
+            hint.textContent = 'Chargement...';
+            fetch('{{ route('claude-api.models') }}', { headers: { 'Accept': 'application/json' } })
+                .then(function (r) { return r.json(); })
+                .then(function (data) {
+                    var datalist = document.getElementById('claude_models');
+                    datalist.innerHTML = '';
+                    (data.models || []).forEach(function (id) {
+                        var opt = document.createElement('option');
+                        opt.value = id;
+                        datalist.appendChild(opt);
+                    });
+                    hint.textContent = data.message || '';
+                })
+                .catch(function () { hint.textContent = 'Impossible de charger la liste des modèles.'; });
+        }
+
+        document.addEventListener('DOMContentLoaded', loadModels);
     </script>
 @endsection
