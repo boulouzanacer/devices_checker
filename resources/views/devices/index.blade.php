@@ -149,7 +149,7 @@
                                     </span>
                                 @endif
                             </td>
-                            <td class="px-6 py-4 text-gray-600">
+                            <td class="px-6 py-4 text-gray-600 whitespace-nowrap">
                                 @if($device->last_seen)
                                     {{ $device->last_seen->diffForHumans() }}
                                     <div class="text-xs text-gray-400">{{ $device->last_seen->format('Y-m-d H:i') }}</div>
