@@ -220,7 +220,7 @@ class GeminiService
             return null;
         }
 
-        $byteRate = unpack('V', substr($binary, $fmtPos + 12, 4))[1] ?? 0;
+        $byteRate = unpack('V', substr($binary, $fmtPos + 16, 4))[1] ?? 0;
         if ($byteRate <= 0) {
             return null;
         }
