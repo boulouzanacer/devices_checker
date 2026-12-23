@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
  * Reglage applicatif cle/valeur.
  *
  * Petite surcouche de stockage pour les parametres modifiables depuis
- * l'interface web (ex : configuration Claude). Un cache en memoire evite
+ * l'interface web (ex : configuration Gemini). Un cache en memoire evite
  * de relire la table plusieurs fois par requete.
  */
 class Setting extends Model

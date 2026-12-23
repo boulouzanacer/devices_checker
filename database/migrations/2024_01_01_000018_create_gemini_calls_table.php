@@ -7,32 +7,35 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * Journal des appels a l'API Claude.
+     * Journal des appels a l'API Gemini (assistant vocal terrain).
      *
-     * Chaque appel effectue depuis l'application mobile (assistant vocal
-     * terrain) est trace ici, rattache au numero de serie de l'appareil
-     * (device_id). Cela permet a la rubrique web « Appels Claude » de
-     * compter, pour chaque numero de serie, le nombre d'appels effectues.
+     * Chaque appel est rattache au numero de serie de l'appareil
+     * (device_id) : cela permet de compter les appels de la journee par
+     * appareil (quota quotidien) et de suivre la duree d'audio consommee.
      */
     public function up(): void
     {
-        Schema::create('claude_calls', function (Blueprint $table) {
+        Schema::create('gemini_calls', function (Blueprint $table) {
             $table->id();
 
             // Numero de serie de l'appareil emetteur (cle de regroupement).
             $table->string('device_id', 100)->index();
             $table->string('revendeur', 100)->nullable();
 
-            // Type d'appel : "voice_order" (commande/devis a la voix).
-            $table->string('action', 50)->default('voice_order')->index();
+            // Type d'appel : "voice_chat" (conversation vocale).
+            $table->string('action', 50)->default('voice_chat')->index();
             $table->string('model', 100)->nullable();
 
-            // Contenu : texte reconnu en entree, lignes structurees en sortie.
-            $table->text('input_text')->nullable();
-            $table->longText('output_json')->nullable();
+            // Duree d'audio envoyee (secondes) et nombre d'echanges.
+            $table->decimal('audio_seconds', 8, 2)->default(0);
+            $table->unsignedInteger('turns_count')->default(1);
             $table->unsignedInteger('items_count')->default(0);
 
-            // Consommation / performance.
+            // Contenu : resume de la demande et appels d'outils declenches.
+            $table->text('input_summary')->nullable();
+            $table->longText('output_json')->nullable();
+
+            // Consommation / performance (tokens Gemini).
             $table->unsignedInteger('tokens_input')->default(0);
             $table->unsignedInteger('tokens_output')->default(0);
             $table->unsignedInteger('tokens_total')->default(0);
@@ -51,6 +54,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('claude_calls');
+        Schema::dropIfExists('gemini_calls');
     }
 };

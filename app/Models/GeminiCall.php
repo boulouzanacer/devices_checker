@@ -5,21 +5,23 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Trace d'un appel a l'API Claude effectue depuis un appareil.
+ * Trace d'un appel a l'API Gemini effectue depuis un appareil.
  *
- * Permet de savoir, par numero de serie (device_id), combien d'appels
- * Claude ont ete effectues et avec quel resultat.
+ * Sert a compter, par numero de serie (device_id), les appels de la
+ * journee (quota) et la duree d'audio consommee.
  */
-class ClaudeCall extends Model
+class GeminiCall extends Model
 {
     protected $fillable = [
         'device_id',
         'revendeur',
         'action',
         'model',
-        'input_text',
-        'output_json',
+        'audio_seconds',
+        'turns_count',
         'items_count',
+        'input_summary',
+        'output_json',
         'tokens_input',
         'tokens_output',
         'tokens_total',
@@ -29,6 +31,8 @@ class ClaudeCall extends Model
     ];
 
     protected $casts = [
+        'audio_seconds' => 'float',
+        'turns_count' => 'integer',
         'items_count' => 'integer',
         'tokens_input' => 'integer',
         'tokens_output' => 'integer',

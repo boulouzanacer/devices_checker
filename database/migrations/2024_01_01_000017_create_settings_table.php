@@ -9,8 +9,8 @@ return new class extends Migration
     /**
      * Reglages de l'application (cle/valeur).
      *
-     * Utilise notamment pour stocker la configuration Claude (cle API,
-     * modele, limites) saisie depuis la rubrique web « Claude API », afin
+     * Utilise notamment pour stocker la configuration Gemini (cle API,
+     * modele, limites) saisie depuis la rubrique web « Gemini API », afin
      * de ne pas imposer l'edition manuelle du fichier .env.
      */
     public function up(): void

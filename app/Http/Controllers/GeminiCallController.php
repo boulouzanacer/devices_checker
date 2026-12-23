@@ -2,17 +2,17 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\ClaudeCall;
+use App\Models\GeminiCall;
 use Illuminate\Http\Request;
 
 /**
- * Rubrique web « Appels Claude ».
+ * Rubrique web « Appels Gemini ».
  *
  * Identifie, pour chaque numero de serie, le nombre d'appels effectues a
- * l'API Claude (assistant vocal terrain), ainsi que le detail des derniers
- * appels.
+ * l'API Gemini (assistant vocal terrain), la duree d'audio consommee, ainsi
+ * que le detail des derniers appels.
  */
-class ClaudeCallController extends Controller
+class GeminiCallController extends Controller
 {
     public function index(Request $request)
     {
@@ -20,7 +20,7 @@ class ClaudeCallController extends Controller
         $status = $request->query('status');
 
         // --- Detail des appels (filtrable) ---
-        $callsQuery = ClaudeCall::query();
+        $callsQuery = GeminiCall::query();
 
         if ($search !== '') {
             // Recherche par numero de serie ou revendeur.
@@ -40,11 +40,11 @@ class ClaudeCallController extends Controller
             ->withQueryString();
 
         // --- Agregat par numero de serie ---
-        $perDeviceQuery = ClaudeCall::query()
+        $perDeviceQuery = GeminiCall::query()
             ->selectRaw('device_id')
             ->selectRaw('MAX(revendeur) as revendeur')
             ->selectRaw('COUNT(*) as calls_count')
-            ->selectRaw('SUM(items_count) as items_total')
+            ->selectRaw('SUM(audio_seconds) as audio_total')
             ->selectRaw('SUM(tokens_total) as tokens_total')
             ->selectRaw('MAX(created_at) as last_call_at')
             ->groupBy('device_id')
@@ -63,12 +63,13 @@ class ClaudeCallController extends Controller
 
         // --- Chiffres cles ---
         $totals = [
-            'calls' => ClaudeCall::count(),
-            'devices' => ClaudeCall::query()->distinct()->count('device_id'),
-            'tokens' => (int) ClaudeCall::sum('tokens_total'),
-            'errors' => ClaudeCall::where('status', 'error')->count(),
+            'calls' => GeminiCall::count(),
+            'devices' => GeminiCall::query()->distinct()->count('device_id'),
+            'audio' => round((float) GeminiCall::sum('audio_seconds'), 1),
+            'errors' => GeminiCall::where('status', 'error')->count(),
+            'today' => GeminiCall::whereDate('created_at', now()->toDateString())->count(),
         ];
 
-        return view('claude-calls.index', compact('calls', 'perDevice', 'totals', 'search', 'status'));
+        return view('gemini-calls.index', compact('calls', 'perDevice', 'totals', 'search', 'status'));
     }
 }

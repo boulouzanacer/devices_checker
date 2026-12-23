@@ -3,9 +3,9 @@
 use App\Http\Controllers\ApiTokenController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BlacklistController;
-use App\Http\Controllers\ClaudeApiController;
-use App\Http\Controllers\ClaudeCallController;
 use App\Http\Controllers\DeviceController;
+use App\Http\Controllers\GeminiApiController;
+use App\Http\Controllers\GeminiCallController;
 use App\Http\Controllers\HistoryController;
 use App\Http\Controllers\RevendeurController;
 use App\Http\Controllers\SettingsController;
@@ -39,8 +39,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/statistiques', [StatisticsController::class, 'index'])->name('statistics.index');
     Route::get('/statistiques/series', [StatisticsController::class, 'series'])->name('statistics.series');
 
-    // Appels Claude : assistant vocal terrain, suivi par numero de serie.
-    Route::get('/appels-claude', [ClaudeCallController::class, 'index'])->name('claude-calls.index');
+    // Appels Gemini : assistant vocal terrain, suivi par numero de serie.
+    Route::get('/appels-gemini', [GeminiCallController::class, 'index'])->name('gemini-calls.index');
 
     Route::get('/parametres', [SettingsController::class, 'index'])->name('settings.index');
 
@@ -54,11 +54,11 @@ Route::middleware('auth')->group(function () {
         Route::post('/tokens/{token}/regenerate', [ApiTokenController::class, 'regenerate'])->name('tokens.regenerate');
         Route::delete('/tokens/{token}', [ApiTokenController::class, 'destroy'])->name('tokens.destroy');
 
-        // Configuration de l'API Claude (assistant vocal terrain).
-        Route::get('/claude-api', [ClaudeApiController::class, 'index'])->name('claude-api.index');
-        Route::post('/claude-api', [ClaudeApiController::class, 'update'])->name('claude-api.update');
-        Route::post('/claude-api/test', [ClaudeApiController::class, 'test'])->name('claude-api.test');
-        Route::get('/claude-api/models', [ClaudeApiController::class, 'models'])->name('claude-api.models');
+        // Configuration de l'API Gemini (assistant vocal terrain).
+        Route::get('/gemini-api', [GeminiApiController::class, 'index'])->name('gemini-api.index');
+        Route::post('/gemini-api', [GeminiApiController::class, 'update'])->name('gemini-api.update');
+        Route::post('/gemini-api/test', [GeminiApiController::class, 'test'])->name('gemini-api.test');
+        Route::get('/gemini-api/models', [GeminiApiController::class, 'models'])->name('gemini-api.models');
 
         Route::post('/parametres/reinitialiser', [SettingsController::class, 'resetDatabase'])->name('settings.reset');
     });

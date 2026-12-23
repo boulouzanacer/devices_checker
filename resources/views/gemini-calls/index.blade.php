@@ -1,13 +1,13 @@
 @extends('layouts.app')
 
-@section('title', 'Appels Claude - Device Checker')
+@section('title', 'Appels Gemini - Device Checker')
 
 @section('content')
     <!-- Page header -->
     <div class="flex items-center justify-between mb-6">
         <div>
-            <h1 class="text-2xl font-bold text-indigo-700">Appels Claude</h1>
-            <p class="text-sm text-gray-500 mt-1">Assistant vocal terrain : nombre d'appels à l'API Claude par numéro de série.</p>
+            <h1 class="text-2xl font-bold text-indigo-700">Appels Gemini</h1>
+            <p class="text-sm text-gray-500 mt-1">Assistant vocal terrain : nombre d'appels à l'API Gemini par numéro de série.</p>
         </div>
     </div>
 
@@ -16,11 +16,12 @@
         <div class="bg-white rounded-xl border border-gray-200 p-5">
             <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
-                    <i class="fa-solid fa-phone-volume"></i>
+                    <i class="fa-solid fa-microphone-lines"></i>
                 </div>
                 <div>
                     <div class="text-2xl font-bold text-gray-900">{{ number_format($totals['calls'], 0, ',', ' ') }}</div>
                     <div class="text-xs text-gray-500 uppercase tracking-wider">Appels totaux</div>
+                    <div class="text-xs text-gray-400 mt-0.5">Aujourd'hui : {{ number_format($totals['today'], 0, ',', ' ') }}</div>
                 </div>
             </div>
         </div>
@@ -38,11 +39,11 @@
         <div class="bg-white rounded-xl border border-gray-200 p-5">
             <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
-                    <i class="fa-solid fa-microchip"></i>
+                    <i class="fa-solid fa-stopwatch"></i>
                 </div>
                 <div>
-                    <div class="text-2xl font-bold text-gray-900">{{ number_format($totals['tokens'], 0, ',', ' ') }}</div>
-                    <div class="text-xs text-gray-500 uppercase tracking-wider">Tokens consommés</div>
+                    <div class="text-2xl font-bold text-gray-900">{{ number_format($totals['audio'], 1, ',', ' ') }} s</div>
+                    <div class="text-xs text-gray-500 uppercase tracking-wider">Audio consommé</div>
                 </div>
             </div>
         </div>
@@ -75,7 +76,7 @@
             </select>
         </div>
         @if($search !== '' || $status)
-            <a href="{{ route('claude-calls.index') }}" class="text-gray-500 hover:text-gray-700 text-sm px-4 py-2.5">Réinitialiser</a>
+            <a href="{{ route('gemini-calls.index') }}" class="text-gray-500 hover:text-gray-700 text-sm px-4 py-2.5">Réinitialiser</a>
         @endif
     </form>
 
@@ -89,7 +90,7 @@
                         <th class="px-6 py-4 font-semibold">Numéro de série</th>
                         <th class="px-6 py-4 font-semibold">Revendeur</th>
                         <th class="px-6 py-4 font-semibold text-right">Nombre d'appels</th>
-                        <th class="px-6 py-4 font-semibold text-right">Produits extraits</th>
+                        <th class="px-6 py-4 font-semibold text-right">Audio (s)</th>
                         <th class="px-6 py-4 font-semibold text-right">Tokens</th>
                         <th class="px-6 py-4 font-semibold">Dernier appel</th>
                     </tr>
@@ -111,7 +112,7 @@
                                     {{ number_format((int) $row->calls_count, 0, ',', ' ') }}
                                 </span>
                             </td>
-                            <td class="px-6 py-4 text-right text-gray-600">{{ number_format((int) $row->items_total, 0, ',', ' ') }}</td>
+                            <td class="px-6 py-4 text-right text-gray-600">{{ number_format((float) $row->audio_total, 1, ',', ' ') }}</td>
                             <td class="px-6 py-4 text-right text-gray-600">{{ number_format((int) $row->tokens_total, 0, ',', ' ') }}</td>
                             <td class="px-6 py-4 text-gray-600">
                                 {{ $row->last_call_at ? \Illuminate\Support\Carbon::parse($row->last_call_at)->format('Y-m-d H:i') : '—' }}
@@ -120,8 +121,8 @@
                     @empty
                         <tr>
                             <td colspan="6" class="px-6 py-12 text-center text-gray-400">
-                                <i class="fa-solid fa-phone-volume text-3xl mb-2"></i>
-                                <p>Aucun appel Claude enregistré.</p>
+                                <i class="fa-solid fa-microphone-lines text-3xl mb-2"></i>
+                                <p>Aucun appel Gemini enregistré.</p>
                             </td>
                         </tr>
                     @endforelse
@@ -142,8 +143,8 @@
                     <tr class="text-left text-gray-500 text-xs uppercase tracking-wider border-b border-gray-200">
                         <th class="px-6 py-4 font-semibold">Date</th>
                         <th class="px-6 py-4 font-semibold">Numéro de série</th>
-                        <th class="px-6 py-4 font-semibold">Texte dicté</th>
-                        <th class="px-6 py-4 font-semibold text-right">Lignes</th>
+                        <th class="px-6 py-4 font-semibold">Demande</th>
+                        <th class="px-6 py-4 font-semibold text-right">Audio (s)</th>
                         <th class="px-6 py-4 font-semibold text-right">Tokens</th>
                         <th class="px-6 py-4 font-semibold">Résultat</th>
                     </tr>
@@ -154,9 +155,9 @@
                             <td class="px-6 py-4 text-gray-600 whitespace-nowrap">{{ $call->created_at?->format('Y-m-d H:i') ?? '—' }}</td>
                             <td class="px-6 py-4 font-medium text-gray-900">{{ $call->device_id }}</td>
                             <td class="px-6 py-4 text-gray-600 max-w-[360px]">
-                                <span class="line-clamp-2">{{ \Illuminate\Support\Str::limit($call->input_text, 140) }}</span>
+                                <span class="line-clamp-2">{{ \Illuminate\Support\Str::limit($call->input_summary, 140) ?: '—' }}</span>
                             </td>
-                            <td class="px-6 py-4 text-right text-gray-600">{{ (int) $call->items_count }}</td>
+                            <td class="px-6 py-4 text-right text-gray-600">{{ number_format((float) $call->audio_seconds, 1, ',', ' ') }}</td>
                             <td class="px-6 py-4 text-right text-gray-600">{{ number_format((int) $call->tokens_total, 0, ',', ' ') }}</td>
                             <td class="px-6 py-4">
                                 @if($call->isError())
