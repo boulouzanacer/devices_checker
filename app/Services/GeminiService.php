@@ -28,6 +28,7 @@ class GeminiService
      * Relaie une conversation vers Gemini et renvoie les parts de la reponse.
      *
      * @param  array<int, array{role:string, parts:array}>  $contents
+     * @param  string|null  $language  Langue imposee : "ar" (arabe) ou "fr" (francais).
      * @return array{
      *     model: string,
      *     parts: array,
@@ -36,7 +37,7 @@ class GeminiService
      *     raw: array
      * }
      */
-    public function chat(array $contents): array
+    public function chat(array $contents, ?string $language = null): array
     {
         $key = $this->apiKey();
         if (empty($key)) {
@@ -49,7 +50,7 @@ class GeminiService
 
         $payload = [
             'systemInstruction' => [
-                'parts' => [['text' => $this->systemPrompt()]],
+                'parts' => [['text' => $this->systemPrompt($language)]],
             ],
             'contents' => $contents,
             'tools' => [['functionDeclarations' => $this->functionDeclarations()]],
@@ -351,8 +352,25 @@ class GeminiService
         ];
     }
 
-    private function systemPrompt(): string
+    private function systemPrompt(?string $language = null): string
     {
+        $languageRule = '';
+        if ($language === 'ar') {
+            $languageRule = <<<RULE
+
+            Langue imposee : ARABE (le vendeur parle en arabe / darja algerienne).
+            - Ecris TOUJOURS les noms de clients et de produits en ecriture ARABE dans les outils chercher_client et chercher_produit (exemple : "بن ساسي"), meme si la prononciation te semble latine. N'utilise pas l'ecriture latine pour ces recherches.
+            - Reponds en arabe.
+            RULE;
+        } elseif ($language === 'fr') {
+            $languageRule = <<<RULE
+
+            Langue imposee : FRANCAIS (le vendeur parle en francais).
+            - Ecris TOUJOURS les noms de clients et de produits en ecriture LATINE dans les outils chercher_client et chercher_produit (exemple : "Bensassi"). N'utilise pas l'ecriture arabe pour ces recherches.
+            - Reponds en francais.
+            RULE;
+        }
+
         return <<<PROMPT
         Tu es l'assistant vocal de saisie de commandes d'un commercial sur le terrain.
         Le vendeur te parle (francais, arabe ou darja algerienne) pour preparer un bon de vente.
@@ -377,6 +395,7 @@ class GeminiService
         - Appelle d'abord chercher_client / chercher_produit avec le nom tel que tu l'entends.
         - Si le resultat est vide (count = 0), NE conclut pas tout de suite : rappelle le MEME outil avec le nom ecrit dans l'AUTRE ecriture (translittere l'arabe en latin, ou le latin en arabe). Exemple : "Bensassi" sans resultat -> reessaye avec "بن ساسي" ; "بن ساسي" sans resultat -> reessaye avec "Bensassi".
         - Ce n'est qu'apres avoir essaye les deux ecritures que tu peux dire que tu n'as rien trouve, et tu demandes alors au vendeur de confirmer ou d'epeler le nom.
+        {$languageRule}
         PROMPT;
     }
 

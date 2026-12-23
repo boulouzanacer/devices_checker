@@ -46,6 +46,7 @@ class GeminiVoiceController extends Controller
             'turns_count' => ['nullable', 'integer', 'min:1', 'max:200'],
             'items_count' => ['nullable', 'integer', 'min:0', 'max:1000'],
             'summary' => ['nullable', 'string', 'max:1000'],
+            'language' => ['nullable', 'string', 'in:ar,fr'],
         ]);
 
         $deviceId = $data['device_id'];
@@ -83,7 +84,7 @@ class GeminiVoiceController extends Controller
         $startedAt = microtime(true);
 
         try {
-            $result = $this->gemini->chat($data['contents']);
+            $result = $this->gemini->chat($data['contents'], $data['language'] ?? null);
 
             $this->log([
                 'device_id' => $deviceId,
