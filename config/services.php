@@ -35,4 +35,20 @@ return [
         ],
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Claude (Anthropic)
+    |--------------------------------------------------------------------------
+    | Cle API utilisee cote serveur uniquement (jamais embarquee dans l'app
+    | mobile). Sert a l'assistant vocal terrain : la reconnaissance vocale
+    | est faite sur l'appareil, puis le texte est structure ici par Claude.
+    */
+
+    'anthropic' => [
+        'key' => env('ANTHROPIC_API_KEY'),
+        'model' => env('ANTHROPIC_MODEL', 'claude-sonnet-4-5'),
+        'max_tokens' => (int) env('ANTHROPIC_MAX_TOKENS', 1024),
+        'timeout' => (int) env('ANTHROPIC_TIMEOUT', 30),
+    ],
+
 ];

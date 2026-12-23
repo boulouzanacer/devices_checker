@@ -63,12 +63,18 @@
                 <a href="{{ route('statistics.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium {{ request()->routeIs('statistics.*') ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50' }}">
                     <i class="fa-solid fa-chart-simple w-4"></i> Statistiques
                 </a>
+                <a href="{{ route('claude-calls.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium {{ request()->routeIs('claude-calls.*') ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50' }}">
+                    <i class="fa-solid fa-phone-volume w-4"></i> Appels Claude
+                </a>
                 @if(auth()->user()->isAdmin())
                 <a href="{{ route('users.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium {{ request()->routeIs('users.*') ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50' }}">
                     <i class="fa-solid fa-users w-4"></i> Users
                 </a>
                 <a href="{{ route('tokens.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium {{ request()->routeIs('tokens.*') ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50' }}">
                     <i class="fa-solid fa-key w-4"></i> Tokens
+                </a>
+                <a href="{{ route('claude-api.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium {{ request()->routeIs('claude-api.*') ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50' }}">
+                    <i class="fa-solid fa-robot w-4"></i> Claude API
                 </a>
                 @endif
                 <a href="{{ route('settings.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium {{ request()->routeIs('settings.*') ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50' }}">
