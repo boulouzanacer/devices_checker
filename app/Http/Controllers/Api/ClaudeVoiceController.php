@@ -28,7 +28,7 @@ class ClaudeVoiceController extends Controller
      * POST /api/claude/interpret
      *
      * Corps : { device_id, text, locale? }
-     * Reponse : { status, lines: [{product_query, quantity, unit}], notes }
+     * Reponse : { status, client_name, lines: [{product_query, quantity, unit}], notes }
      */
     public function interpret(Request $request)
     {
@@ -53,7 +53,11 @@ class ClaudeVoiceController extends Controller
                 'action' => 'voice_order',
                 'model' => $result['model'],
                 'input_text' => $data['text'],
-                'output_json' => json_encode(['lines' => $result['lines'], 'notes' => $result['notes']], JSON_UNESCAPED_UNICODE),
+                'output_json' => json_encode([
+                    'client_name' => $result['client_name'],
+                    'lines' => $result['lines'],
+                    'notes' => $result['notes'],
+                ], JSON_UNESCAPED_UNICODE),
                 'items_count' => count($result['lines']),
                 'tokens_input' => $result['usage']['input_tokens'],
                 'tokens_output' => $result['usage']['output_tokens'],
@@ -65,6 +69,7 @@ class ClaudeVoiceController extends Controller
 
             return response()->json([
                 'status' => 'success',
+                'client_name' => $result['client_name'],
                 'lines' => $result['lines'],
                 'notes' => $result['notes'],
             ]);

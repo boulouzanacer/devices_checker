@@ -29,6 +29,7 @@ class ClaudeService
      *
      * @return array{
      *     model: string,
+     *     client_name: string,
      *     lines: array<int, array{product_query: string, quantity: float, unit: string}>,
      *     notes: string|null,
      *     usage: array{input_tokens:int, output_tokens:int, total_tokens:int},
@@ -84,6 +85,7 @@ class ClaudeService
 
         return [
             'model' => $json['model'] ?? $model,
+            'client_name' => trim((string) ($lines['client_name'] ?? '')),
             'lines' => $lines['lines'] ?? [],
             'notes' => $lines['notes'] ?? null,
             'usage' => [
@@ -227,6 +229,10 @@ class ClaudeService
             'input_schema' => [
                 'type' => 'object',
                 'properties' => [
+                    'client_name' => [
+                        'type' => 'string',
+                        'description' => "Nom (ou code) du client / revendeur / destinataire mentionne dans la dictee. Chaine vide si le vendeur ne cite aucun client.",
+                    ],
                     'lines' => [
                         'type' => 'array',
                         'description' => 'Liste des produits demandes, dans l\'ordre mentionne.',
@@ -252,10 +258,10 @@ class ClaudeService
                     ],
                     'notes' => [
                         'type' => 'string',
-                        'description' => 'Information complementaire (client, remise, observation) ou chaine vide.',
+                        'description' => 'Information complementaire (remise, observation, precision) ou chaine vide.',
                     ],
                 ],
-                'required' => ['lines'],
+                'required' => ['client_name', 'lines'],
             ],
         ];
     }
@@ -267,11 +273,13 @@ class ClaudeService
 
         return <<<PROMPT
         Tu es un assistant de saisie de commandes pour un commercial sur le terrain.
-        Le vendeur dicte une phrase (en {$language}) indiquant les produits et quantites souhaitees.
-        Ta tache : extraire CHAQUE produit mentionne avec sa quantite et son unite.
+        Le vendeur dicte une phrase (en {$language}) : il peut citer le nom du client (revendeur, boutique, destinataire) puis les produits et quantites souhaitees.
+        Ta tache : extraire le client mentionne (s'il y en a un) et CHAQUE produit mentionne avec sa quantite et son unite.
 
         Regles :
         - Utilise TOUJOURS l'outil submit_order_lines. Ne reponds jamais en texte libre.
+        - Renseigne client_name avec le nom (ou code) du client/revendeur/destinataire cite par le vendeur. Ne mets JAMAIS un produit dans client_name.
+        - Si le vendeur ne cite AUCUN client, mets client_name = "" (chaine vide).
         - Une entree par produit mentionne.
         - "carton", "colis", "caisse", "box" => unit = "colis". Sinon "unite".
         - Si la quantite n'est pas precisee, mets 1.
