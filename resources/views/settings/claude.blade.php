@@ -74,9 +74,18 @@
             <div class="px-6 py-5 space-y-5">
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Clé API Anthropic</label>
-                    <input type="password" name="api_key" autocomplete="new-password"
-                           placeholder="{{ $setting->hasStoredKey() ? '•••••••••••• (laisser vide pour conserver)' : 'sk-ant-...' }}"
-                           class="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <div class="flex items-center gap-2">
+                        <input type="password" name="api_key" autocomplete="new-password"
+                               placeholder="{{ $setting->hasStoredKey() ? '•••••••••••• (laisser vide pour conserver)' : 'sk-ant-...' }}"
+                               class="flex-1 min-w-0 border border-gray-200 rounded-lg px-4 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <button type="submit" formaction="{{ route('claude.settings.test') }}"
+                                class="shrink-0 whitespace-nowrap border border-indigo-200 text-indigo-600 hover:bg-indigo-50 font-semibold px-4 py-2.5 rounded-lg transition text-sm">
+                            <i class="fa-solid fa-plug-circle-check mr-1"></i> Tester la connexion
+                        </button>
+                    </div>
+                    @if($setting->hasStoredKey() && $setting->maskedApiKey())
+                        <p class="text-xs text-gray-500 mt-1 font-mono">Clé enregistrée : {{ $setting->maskedApiKey() }}</p>
+                    @endif
                     <p class="text-xs text-gray-400 mt-1">
                         Stockée chiffrée côté serveur. Elle n'est jamais transmise à l'application mobile.
                     </p>
@@ -122,10 +131,6 @@
             </div>
 
             <div class="px-6 py-4 border-t border-gray-100 flex items-center justify-end gap-3">
-                <button type="submit" formaction="{{ route('claude.settings.test') }}"
-                        class="border border-indigo-200 text-indigo-600 hover:bg-indigo-50 font-semibold px-4 py-2.5 rounded-lg transition text-sm">
-                    <i class="fa-solid fa-plug-circle-check mr-1"></i> Tester la connexion
-                </button>
                 <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-5 py-2.5 rounded-lg transition text-sm">
                     <i class="fa-solid fa-floppy-disk mr-1"></i> Enregistrer
                 </button>

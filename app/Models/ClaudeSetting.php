@@ -83,6 +83,35 @@ class ClaudeSetting extends Model
         }
     }
 
+    /**
+     * Version masquee de la cle enregistree, pour l'afficher dans le dashboard
+     * (ex: sk-ant-api••••••••1234). Renvoie null si aucune cle lisible.
+     */
+    public function maskedApiKey(): ?string
+    {
+        try {
+            $key = $this->api_key;
+        } catch (DecryptException $e) {
+            return null;
+        }
+
+        if (! is_string($key)) {
+            return null;
+        }
+
+        $key = trim($key);
+
+        if ($key === '') {
+            return null;
+        }
+
+        if (strlen($key) <= 12) {
+            return str_repeat('•', strlen($key));
+        }
+
+        return substr($key, 0, 8) . '••••••••' . substr($key, -4);
+    }
+
     /** Chiffre la cle avant enregistrement. */
     public function setApiKeyAttribute($value): void
     {
