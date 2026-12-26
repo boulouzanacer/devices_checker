@@ -35,4 +35,24 @@ return [
         ],
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Anthropic Claude
+    |--------------------------------------------------------------------------
+    |
+    | Valeurs par defaut utilisees par le proxy serveur. La cle peut aussi etre
+    | enregistree depuis l'interface (table claude_settings, valeur chiffree) :
+    | celle de la base est prioritaire sur celle du .env.
+    |
+    */
+
+    'anthropic' => [
+        'key' => env('ANTHROPIC_API_KEY'),
+        'model' => env('ANTHROPIC_MODEL', 'claude-sonnet-4-5'),
+        'max_tokens' => (int) env('ANTHROPIC_MAX_TOKENS', 4096),
+        'timeout' => (int) env('ANTHROPIC_TIMEOUT', 60),
+        'version' => env('ANTHROPIC_VERSION', '2023-06-01'),
+        'base_url' => env('ANTHROPIC_BASE_URL', 'https://api.anthropic.com/v1/messages'),
+    ],
+
 ];

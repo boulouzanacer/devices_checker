@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\ApiDeviceController;
+use App\Http\Controllers\Api\ClaudeProxyController;
 use App\Http\Controllers\Api\DeviceCheckController;
 use Illuminate\Support\Facades\Route;
 
@@ -18,4 +19,10 @@ Route::middleware('api.token')->group(function () {
 
     // Mise a jour du champ ANOMALIE d'un device via son numero de serie.
     Route::post('/devices/anomalie', [ApiDeviceController::class, 'updateAnomalie']);
+
+    // Proxy vers l'API Claude : la cle reste cote serveur, jamais dans l'APK.
+    // Extraction des donnees d'une facture (vision).
+    Route::post('/claude/extract', [ClaudeProxyController::class, 'extract']);
+    // Desambiguisation des lignes par rapport a des candidats locaux.
+    Route::post('/claude/match', [ClaudeProxyController::class, 'match']);
 });

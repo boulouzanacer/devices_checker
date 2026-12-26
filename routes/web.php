@@ -3,6 +3,8 @@
 use App\Http\Controllers\ApiTokenController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BlacklistController;
+use App\Http\Controllers\ClaudeCallController;
+use App\Http\Controllers\ClaudeSettingController;
 use App\Http\Controllers\DeviceController;
 use App\Http\Controllers\HistoryController;
 use App\Http\Controllers\RevendeurController;
@@ -39,8 +41,16 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/parametres', [SettingsController::class, 'index'])->name('settings.index');
 
+    // Journal des appels a l'API Claude (visible par tous les utilisateurs connectes).
+    Route::get('/appels-claude', [ClaudeCallController::class, 'index'])->name('claude.calls');
+
     Route::middleware('admin')->group(function () {
         Route::resource('users', UserController::class);
+
+        // Configuration de l'API Claude (reservee aux administrateurs).
+        Route::get('/parametres/claude', [ClaudeSettingController::class, 'edit'])->name('claude.settings');
+        Route::post('/parametres/claude', [ClaudeSettingController::class, 'update'])->name('claude.settings.update');
+        Route::post('/parametres/claude/test', [ClaudeSettingController::class, 'test'])->name('claude.settings.test');
 
         // Gestion des tokens d'acces a l'API (reserve aux administrateurs).
         Route::get('/tokens', [ApiTokenController::class, 'index'])->name('tokens.index');
