@@ -122,6 +122,24 @@ class ClaudeSetting extends Model
         $this->attributes['api_key'] = Crypt::encryptString(trim((string) $value));
     }
 
+    /**
+     * Dechiffre la cle a la lecture : la valeur stockee en base est chiffree.
+     * Sans cet accesseur, la valeur chiffree serait renvoyee telle quelle a
+     * l'API Anthropic (erreur "invalid x-api-key").
+     */
+    public function getApiKeyAttribute($value): ?string
+    {
+        if (! is_string($value) || trim($value) === '') {
+            return null;
+        }
+
+        try {
+            return Crypt::decryptString($value);
+        } catch (DecryptException $e) {
+            return null;
+        }
+    }
+
     /** Consigne du systeme par defaut : regles d'extraction des factures. */
     public static function defaultSystemPrompt(): string
     {

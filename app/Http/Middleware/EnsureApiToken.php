@@ -11,6 +11,11 @@ class EnsureApiToken
 {
     public function handle(Request $request, Closure $next): Response
     {
+        // Toutes les routes de ce groupe sont une API : on force l'attente de
+        // JSON pour qu'une erreur de validation reponde en JSON (422) au lieu
+        // de rediriger vers la page web (302), ce qui casserait les clients.
+        $request->headers->set('Accept', 'application/json');
+
         $token = $request->bearerToken();
 
         if (empty($token)) {
