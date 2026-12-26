@@ -122,7 +122,7 @@
             </div>
 
             <div class="px-6 py-4 border-t border-gray-100 flex items-center justify-end gap-3">
-                <button type="button" onclick="document.getElementById('form-test').submit();"
+                <button type="submit" formaction="{{ route('claude.settings.test') }}"
                         class="border border-indigo-200 text-indigo-600 hover:bg-indigo-50 font-semibold px-4 py-2.5 rounded-lg transition text-sm">
                     <i class="fa-solid fa-plug-circle-check mr-1"></i> Tester la connexion
                 </button>
@@ -130,11 +130,6 @@
                     <i class="fa-solid fa-floppy-disk mr-1"></i> Enregistrer
                 </button>
             </div>
-        </form>
-
-        {{-- Formulaire de test (separé : n'enregistre pas la configuration) --}}
-        <form id="form-test" method="POST" action="{{ route('claude.settings.test') }}" class="hidden">
-            @csrf
         </form>
     @endunless
 @endsection

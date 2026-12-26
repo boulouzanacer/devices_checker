@@ -81,11 +81,26 @@ class ClaudeSettingController extends Controller
 
     /**
      * Test de connexion a l'API Claude.
+     *
+     * La cle saisie dans le formulaire est utilisee si elle est presente :
+     * on peut donc tester une cle avant de l'enregistrer.
      */
-    public function test()
+    public function test(Request $request)
     {
         $setting = ClaudeSetting::current();
-        $client = AnthropicClient::forSetting($setting);
+
+        $typedKey = trim((string) $request->input('api_key', ''));
+
+        $client = $typedKey !== ''
+            ? new AnthropicClient(
+                $typedKey,
+                $setting->model ?: (string) config('services.anthropic.model'),
+                (int) ($setting->max_tokens ?: config('services.anthropic.max_tokens')),
+                (float) $setting->temperature,
+                $setting->system_prompt,
+                (int) config('services.anthropic.timeout', 60),
+            )
+            : AnthropicClient::forSetting($setting);
 
         $startedAt = microtime(true);
         $result = $client->ping();
