@@ -35,21 +35,4 @@ return [
         ],
     ],
 
-    /*
-    |--------------------------------------------------------------------------
-    | Gemini (Google)
-    |--------------------------------------------------------------------------
-    | Assistant vocal terrain : le mobile envoie l'audio, le serveur relaie
-    | vers Gemini (function calling) et applique quota + duree maximale.
-    | La cle reste cote serveur.
-    */
-
-    'gemini' => [
-        'key' => env('GEMINI_API_KEY'),
-        'model' => env('GEMINI_MODEL', 'gemini-2.5-flash'),
-        'max_output_tokens' => (int) env('GEMINI_MAX_OUTPUT_TOKENS', 2048),
-        'timeout' => (int) env('GEMINI_TIMEOUT', 60),
-        'max_audio_seconds' => (int) env('GEMINI_MAX_AUDIO_SECONDS', 30),
-    ],
-
 ];
