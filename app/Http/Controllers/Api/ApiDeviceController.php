@@ -14,7 +14,8 @@ class ApiDeviceController extends Controller
      *
      * Retourne tous les devices presents en base. Pour chaque device : le
      * numero de serie, l'application, l'activation, le revendeur, l'etat
-     * (actif / desactive) et l'anomalie.
+     * (actif / desactive), l'anomalie et les parametres de connexion
+     * remontes par l'application mobile.
      */
     public function index(Request $request)
     {
@@ -34,6 +35,14 @@ class ApiDeviceController extends Controller
                     'reseller' => $device->revendeur,
                     'enabled' => !$device->is_blocked,
                     'anomalie' => $this->anomalieLabel($device->anomalie),
+                    // Parametres de connexion (reglages de l'application mobile).
+                    'db_path' => $device->db_path,
+                    'ip' => $device->ip,
+                    'synchronised_mode' => $device->synchronised_mode,
+                    'type_logiciel' => $device->type_logiciel,
+                    'safe_event_user' => $device->safe_event_user,
+                    'safe_event_pass' => $device->safe_event_pass,
+                    'use_safe_event' => $device->use_safe_event,
                 ];
             })->values(),
         ]);
