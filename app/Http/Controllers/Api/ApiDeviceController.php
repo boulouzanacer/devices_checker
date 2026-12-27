@@ -12,19 +12,13 @@ class ApiDeviceController extends Controller
     /**
      * Liste des devices exposes aux clients externes (authentifies par token).
      *
-     * Seuls les devices "a verifier" sont retournes : ceux dont l'anomalie n'a
-     * pas encore ete renseignee (anomalie nulle) ET qui possedent un code
-     * d'activation.
-     *
-     * Retourne pour chaque device : le numero de serie, l'application,
-     * l'activation, le revendeur, l'etat (actif / desactive) et l'anomalie.
+     * Retourne tous les devices presents en base. Pour chaque device : le
+     * numero de serie, l'application, l'activation, le revendeur, l'etat
+     * (actif / desactive) et l'anomalie.
      */
     public function index(Request $request)
     {
-        $devices = Device::whereNull('anomalie')
-            ->activated()
-            ->orderByDesc('last_seen')
-            ->get();
+        $devices = Device::orderByDesc('last_seen')->get();
 
         return response()->json([
             'success' => true,
