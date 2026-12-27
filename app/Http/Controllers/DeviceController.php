@@ -53,6 +53,17 @@ class DeviceController extends Controller
             }
         }
 
+        // Filtre anomalie : oui / non / non verifie.
+        if ($anomalie = $request->input('anomalie')) {
+            if ($anomalie === 'oui') {
+                $query->where('anomalie', true);
+            } elseif ($anomalie === 'non') {
+                $query->where('anomalie', false);
+            } elseif ($anomalie === 'none') {
+                $query->whereNull('anomalie');
+            }
+        }
+
         // Tri "online first" : les devices en ligne d'abord (0), puis les
         // hors ligne (1). A l'interieur de chaque groupe, le plus recent
         // (last_seen) en premier.

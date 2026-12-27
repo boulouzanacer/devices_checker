@@ -41,6 +41,12 @@
             <option value="online" {{ request('presence') === 'online' ? 'selected' : '' }}>Online</option>
             <option value="offline" {{ request('presence') === 'offline' ? 'selected' : '' }}>Offline</option>
         </select>
+        <select name="anomalie" class="border border-gray-200 rounded-lg px-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="">All anomalies</option>
+            <option value="oui" {{ request('anomalie') === 'oui' ? 'selected' : '' }}>OUI</option>
+            <option value="non" {{ request('anomalie') === 'non' ? 'selected' : '' }}>NON</option>
+            <option value="none" {{ request('anomalie') === 'none' ? 'selected' : '' }}>Non vérifié</option>
+        </select>
         <span class="text-sm text-gray-500 ml-auto">{{ $total }} total</span>
     </form>
 
