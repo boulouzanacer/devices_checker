@@ -31,6 +31,7 @@ class Device extends Model
         'type_logiciel',
         'safe_event_user',
         'safe_event_pass',
+        'use_safe_event',
     ];
 
     protected $casts = [
@@ -42,6 +43,7 @@ class Device extends Model
         'activation_code' => 'integer',
         'anomalie' => 'boolean',
         'synchronised_mode' => 'boolean',
+        'use_safe_event' => 'boolean',
     ];
 
     /**

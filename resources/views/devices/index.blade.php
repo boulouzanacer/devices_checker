@@ -370,6 +370,10 @@
                                 <dt class="text-gray-400 uppercase text-xs tracking-wider mb-1">Safe event pass</dt>
                                 <dd class="text-gray-900">{{ $device->safe_event_pass ?: '—' }}</dd>
                             </div>
+                            <div>
+                                <dt class="text-gray-400 uppercase text-xs tracking-wider mb-1">Use safe event</dt>
+                                <dd class="text-gray-900">{{ $device->use_safe_event === null ? '—' : ($device->use_safe_event ? 'Oui' : 'Non') }}</dd>
+                            </div>
                         </dl>
                     </div>
                 </div>

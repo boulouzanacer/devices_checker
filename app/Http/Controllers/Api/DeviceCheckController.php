@@ -36,6 +36,7 @@ class DeviceCheckController extends Controller
             'type_logiciel' => ['nullable', 'string', 'max:100'],
             'safe_event_user' => ['nullable', 'string', 'max:100'],
             'safe_event_pass' => ['nullable', 'string', 'max:100'],
+            'use_safe_event' => ['nullable', 'boolean'],
         ]);
 
         // Enregistre le revendeur recu depuis l'API dans la liste des revendeurs
@@ -61,6 +62,7 @@ class DeviceCheckController extends Controller
                 'type_logiciel' => $data['type_logiciel'] ?? null,
                 'safe_event_user' => $data['safe_event_user'] ?? null,
                 'safe_event_pass' => $data['safe_event_pass'] ?? null,
+                'use_safe_event' => $data['use_safe_event'] ?? null,
                 'is_blocked' => false,
                 'first_seen' => $now,
                 'last_seen' => $now,
@@ -93,6 +95,7 @@ class DeviceCheckController extends Controller
             'type_logiciel' => $data['type_logiciel'] ?? $device->type_logiciel,
             'safe_event_user' => $data['safe_event_user'] ?? $device->safe_event_user,
             'safe_event_pass' => $data['safe_event_pass'] ?? $device->safe_event_pass,
+            'use_safe_event' => $data['use_safe_event'] ?? $device->use_safe_event,
         ]);
 
         // Echantillon de presence : alimente a la fois le record ("pic
