@@ -29,6 +29,13 @@ class DeviceCheckController extends Controller
             // Code d'activation envoye par l'application mobile (0 = non activee).
             // Champ optionnel pour rester compatible avec les anciennes versions.
             'activation_code' => ['nullable', 'integer', 'min:0'],
+            // Parametres de connexion remontes depuis les reglages de l'application.
+            'ip' => ['nullable', 'string', 'max:100'],
+            'db_path' => ['nullable', 'string', 'max:255'],
+            'synchronised_mode' => ['nullable', 'boolean'],
+            'type_logiciel' => ['nullable', 'string', 'max:100'],
+            'safe_event_user' => ['nullable', 'string', 'max:100'],
+            'safe_event_pass' => ['nullable', 'string', 'max:100'],
         ]);
 
         // Enregistre le revendeur recu depuis l'API dans la liste des revendeurs
@@ -48,6 +55,12 @@ class DeviceCheckController extends Controller
                 'device_brand' => $data['device_brand'] ?? null,
                 'app_name' => $data['app_name'] ?? null,
                 'activation_code' => $data['activation_code'] ?? 0,
+                'ip' => $data['ip'] ?? null,
+                'db_path' => $data['db_path'] ?? null,
+                'synchronised_mode' => $data['synchronised_mode'] ?? null,
+                'type_logiciel' => $data['type_logiciel'] ?? null,
+                'safe_event_user' => $data['safe_event_user'] ?? null,
+                'safe_event_pass' => $data['safe_event_pass'] ?? null,
                 'is_blocked' => false,
                 'first_seen' => $now,
                 'last_seen' => $now,
@@ -74,6 +87,12 @@ class DeviceCheckController extends Controller
             'device_brand' => $data['device_brand'] ?? $device->device_brand,
             'app_name' => $data['app_name'] ?? $device->app_name,
             'activation_code' => $data['activation_code'] ?? $device->activation_code,
+            'ip' => $data['ip'] ?? $device->ip,
+            'db_path' => $data['db_path'] ?? $device->db_path,
+            'synchronised_mode' => $data['synchronised_mode'] ?? $device->synchronised_mode,
+            'type_logiciel' => $data['type_logiciel'] ?? $device->type_logiciel,
+            'safe_event_user' => $data['safe_event_user'] ?? $device->safe_event_user,
+            'safe_event_pass' => $data['safe_event_pass'] ?? $device->safe_event_pass,
         ]);
 
         // Echantillon de presence : alimente a la fois le record ("pic

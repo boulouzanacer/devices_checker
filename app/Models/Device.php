@@ -25,6 +25,12 @@ class Device extends Model
         'app_name',
         'activation_code',
         'anomalie',
+        'ip',
+        'db_path',
+        'synchronised_mode',
+        'type_logiciel',
+        'safe_event_user',
+        'safe_event_pass',
     ];
 
     protected $casts = [
@@ -35,6 +41,7 @@ class Device extends Model
         'heartbeat_count' => 'integer',
         'activation_code' => 'integer',
         'anomalie' => 'boolean',
+        'synchronised_mode' => 'boolean',
     ];
 
     /**

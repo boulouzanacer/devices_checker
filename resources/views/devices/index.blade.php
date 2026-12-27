@@ -341,6 +341,37 @@
                             <dd class="text-gray-900">{{ $device->heartbeat_count ?? 0 }}</dd>
                         </div>
                     </dl>
+
+                    <!-- Paramètres de connexion remontés par l'application mobile -->
+                    <div class="mt-5 border border-gray-200 rounded-lg bg-gray-50 p-4">
+                        <div class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Paramètres de connexion</div>
+                        <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 text-sm">
+                            <div>
+                                <dt class="text-gray-400 uppercase text-xs tracking-wider mb-1">Path (base de données)</dt>
+                                <dd class="font-mono text-xs text-gray-900 break-all">{{ $device->db_path ?: '—' }}</dd>
+                            </div>
+                            <div>
+                                <dt class="text-gray-400 uppercase text-xs tracking-wider mb-1">IP</dt>
+                                <dd class="font-mono text-xs text-gray-900">{{ $device->ip ?: '—' }}</dd>
+                            </div>
+                            <div>
+                                <dt class="text-gray-400 uppercase text-xs tracking-wider mb-1">Mode synchronisé</dt>
+                                <dd class="text-gray-900">{{ $device->synchronised_mode === null ? '—' : ($device->synchronised_mode ? 'Oui' : 'Non') }}</dd>
+                            </div>
+                            <div>
+                                <dt class="text-gray-400 uppercase text-xs tracking-wider mb-1">Type logiciel</dt>
+                                <dd class="text-gray-900">{{ $device->type_logiciel ?: '—' }}</dd>
+                            </div>
+                            <div>
+                                <dt class="text-gray-400 uppercase text-xs tracking-wider mb-1">Safe event user</dt>
+                                <dd class="text-gray-900">{{ $device->safe_event_user ?: '—' }}</dd>
+                            </div>
+                            <div>
+                                <dt class="text-gray-400 uppercase text-xs tracking-wider mb-1">Safe event pass</dt>
+                                <dd class="text-gray-900">{{ $device->safe_event_pass ?: '—' }}</dd>
+                            </div>
+                        </dl>
+                    </div>
                 </div>
                 <div class="flex items-center justify-end gap-3 px-6 py-4 border-t border-gray-100">
                     <form method="POST" action="{{ route('devices.toggle-block', $device) }}">
