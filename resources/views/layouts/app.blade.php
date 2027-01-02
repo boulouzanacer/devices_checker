@@ -60,6 +60,9 @@
                 <a href="{{ route('blacklist.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium {{ request()->routeIs('blacklist.*') ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50' }}">
                     <i class="fa-solid fa-ban w-4"></i> Liste noire
                 </a>
+                <a href="{{ route('alarms.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium {{ request()->routeIs('alarms.*') ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50' }}">
+                    <i class="fa-solid fa-bell w-4"></i> Alarme
+                </a>
                 <a href="{{ route('statistics.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium {{ request()->routeIs('statistics.*') ? 'bg-indigo-50 text-indigo-600' : 'text-gray-600 hover:bg-gray-50' }}">
                     <i class="fa-solid fa-chart-simple w-4"></i> Statistiques
                 </a>

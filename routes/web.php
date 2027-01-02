@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AlarmController;
 use App\Http\Controllers\ApiTokenController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BlacklistController;
@@ -34,6 +35,11 @@ Route::middleware('auth')->group(function () {
 
     // Liste noire : devices bloques, proteges (non supprimables).
     Route::get('/liste-noire', [BlacklistController::class, 'index'])->name('blacklist.index');
+
+    // Alarme : taches de blocage creees par numero de serie (sous Liste noire).
+    Route::get('/alarme', [AlarmController::class, 'index'])->name('alarms.index');
+    Route::post('/alarme', [AlarmController::class, 'store'])->name('alarms.store');
+    Route::delete('/alarme/{alarm}', [AlarmController::class, 'destroy'])->name('alarms.destroy');
 
     // Statistiques : tableau de bord (chiffres cles + pic de connexions).
     Route::get('/statistiques', [StatisticsController::class, 'index'])->name('statistics.index');

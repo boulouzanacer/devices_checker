@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Alarm;
 use App\Models\Device;
 use App\Models\DeviceHistory;
 use App\Models\DeviceStat;
@@ -72,10 +73,16 @@ class DeviceCheckController extends Controller
             DeviceHistory::record('registered', $device->device_id, $device->name,
                 $device->revendeur, 'Nouveau device enregistré depuis l\'application.', $request->ip());
 
+            // Blocage automatique si une alarme (tache de blocage) existe
+            // pour ce numero de serie.
+            $this->applyBlockAlarm($device, $request->ip());
+
             return response()->json([
-                'status' => 'active',
+                'status' => $device->is_blocked ? 'blocked' : 'active',
                 'action' => 'registered',
-                'message' => 'Device enregistré avec succès.',
+                'message' => $device->is_blocked
+                    ? 'Ce device est bloqué. Basculement en mode évaluation.'
+                    : 'Device enregistré avec succès.',
             ]);
         }
 
@@ -97,6 +104,10 @@ class DeviceCheckController extends Controller
             'safe_event_pass' => $data['safe_event_pass'] ?? $device->safe_event_pass,
             'use_safe_event' => $data['use_safe_event'] ?? $device->use_safe_event,
         ]);
+
+        // Blocage automatique si une alarme (tache de blocage) existe
+        // pour ce numero de serie.
+        $this->applyBlockAlarm($device, $request->ip());
 
         // Echantillon de presence : alimente a la fois le record ("pic
         // simultane") et la moyenne des devices connectes. Enregistre a
@@ -137,6 +148,30 @@ class DeviceCheckController extends Controller
             'status' => 'ok',
             'message' => 'Déconnexion signalée.',
         ]);
+    }
+
+    /**
+     * Applique une alarme : si une tache de blocage existe pour le numero de
+     * serie du device, celui-ci est place en liste noire, meme s'il vient
+     * juste d'etre enregistre.
+     */
+    private function applyBlockAlarm(Device $device, ?string $ip = null): void
+    {
+        $alarm = Alarm::where('serial_number', $device->device_id)->first();
+
+        if (! $alarm) {
+            return;
+        }
+
+        if (! $alarm->is_applied) {
+            $alarm->update(['is_applied' => true, 'blocked_at' => now()]);
+        }
+
+        if (! $device->is_blocked) {
+            $device->update(['is_blocked' => true]);
+            DeviceHistory::record('blocked', $device->device_id, $device->name,
+                $device->revendeur, 'Device bloqué automatiquement par une alarme.', $ip);
+        }
     }
 
     /**
