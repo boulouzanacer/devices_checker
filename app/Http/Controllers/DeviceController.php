@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Alarm;
 use App\Models\Device;
 use App\Models\DeviceHistory;
 use App\Models\Revendeur;
@@ -170,12 +171,20 @@ class DeviceController extends Controller
         if ($device->is_blocked) {
             DeviceHistory::record('blocked', $device->device_id, $device->name,
                 $device->revendeur, 'Device bloqué depuis l\'interface.');
-        } else {
-            DeviceHistory::record('unblocked', $device->device_id, $device->name,
-                $device->revendeur, 'Device débloqué depuis l\'interface.');
+
+            return back()->with('success', 'Device bloqué.');
         }
 
-        return back()->with('success', $device->is_blocked ? 'Device bloqué.' : 'Device débloqué.');
+        DeviceHistory::record('unblocked', $device->device_id, $device->name,
+            $device->revendeur, 'Device débloqué depuis l\'interface.');
+
+        // Le device est debloque : la tache de blocage (alarme) n'a plus lieu
+        // d'etre, on la supprime si elle existe.
+        $alarmRemoved = Alarm::where('serial_number', $device->device_id)->delete() > 0;
+
+        return back()->with('success', $alarmRemoved
+            ? 'Device débloqué. L\'alarme de blocage associée a été supprimée.'
+            : 'Device débloqué.');
     }
 
     /**
