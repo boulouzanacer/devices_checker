@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Alarm;
 use App\Models\Device;
+use App\Models\DeviceHistory;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 
@@ -81,6 +83,102 @@ class ApiDeviceController extends Controller
                 'serial_number' => $device->device_id,
                 'anomalie' => $this->anomalieLabel($anomalie),
             ],
+        ]);
+    }
+
+    /**
+     * Bloque ou debloque un device, identifie par son numero de serie.
+     *
+     * Corps attendu :
+     *   - serial_number : numero de serie du device (requis)
+     *   - action : "block" ou "unblock" (alias acceptes, cf. normalizeAction)
+     *
+     * Le blocage place le device en liste noire (mode evaluation cote mobile).
+     * Le deblocage retire le device de la liste noire et supprime l'alarme de
+     * blocage associee si elle existe.
+     */
+    public function block(Request $request)
+    {
+        $request->validate([
+            'serial_number' => ['required', 'string', 'max:100'],
+            'action' => ['required', 'string'],
+        ]);
+
+        $device = Device::where('device_id', $request->input('serial_number'))->first();
+
+        if (! $device) {
+            return response()->json([
+                'success' => false,
+                'error' => 'Device introuvable pour ce numéro de série.',
+            ], 404);
+        }
+
+        $block = $this->normalizeAction($request->input('action'));
+
+        if ($block) {
+            if (! $device->is_blocked) {
+                $device->update(['is_blocked' => true]);
+                DeviceHistory::record('blocked', $device->device_id, $device->name,
+                    $device->revendeur, 'Device bloqué depuis l\'API.');
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Device bloqué.',
+                'device' => [
+                    'serial_number' => $device->device_id,
+                    'blocked' => true,
+                    'enabled' => false,
+                ],
+            ]);
+        }
+
+        // Deblocage : retire le device de la liste noire et supprime l'alarme
+        // de blocage associee si elle existe.
+        $wasBlocked = $device->is_blocked;
+        $device->update(['is_blocked' => false]);
+
+        if ($wasBlocked) {
+            DeviceHistory::record('unblocked', $device->device_id, $device->name,
+                $device->revendeur, 'Device débloqué depuis l\'API.');
+        }
+
+        $alarmRemoved = Alarm::where('serial_number', $device->device_id)->delete() > 0;
+
+        return response()->json([
+            'success' => true,
+            'message' => $alarmRemoved
+                ? 'Device débloqué. L\'alarme de blocage associée a été supprimée.'
+                : 'Device débloqué.',
+            'device' => [
+                'serial_number' => $device->device_id,
+                'blocked' => false,
+                'enabled' => true,
+            ],
+        ]);
+    }
+
+    /**
+     * Convertit l'action recue en booleen : true = bloquer, false = debloquer.
+     */
+    private function normalizeAction(mixed $value): bool
+    {
+        if (is_bool($value)) {
+            return $value;
+        }
+
+        $normalized = strtolower(trim((string) $value));
+
+        if (in_array($normalized, ['block', 'bloquer', 'bloque', 'bloqué', 'lock', '1', 'true', 'oui', 'yes'], true)) {
+            return true;
+        }
+
+        if (in_array($normalized, ['unblock', 'debloquer', 'débloquer', 'debloque', 'débloqué', 'unlock', '0', 'false', 'non', 'no'], true)) {
+            return false;
+        }
+
+        throw ValidationException::withMessages([
+            'action' => 'Valeur invalide. Accepté : "block" ou "unblock".',
         ]);
     }
 

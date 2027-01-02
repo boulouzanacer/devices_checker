@@ -20,6 +20,9 @@ Route::middleware('api.token')->group(function () {
     // Mise a jour du champ ANOMALIE d'un device via son numero de serie.
     Route::post('/devices/anomalie', [ApiDeviceController::class, 'updateAnomalie']);
 
+    // Blocage / deblocage d'un device via son numero de serie.
+    Route::post('/devices/block', [ApiDeviceController::class, 'block']);
+
     // Proxy vers l'API Claude : la cle reste cote serveur, jamais dans l'APK.
     // Extraction des donnees d'une facture (vision).
     Route::post('/claude/extract', [ClaudeProxyController::class, 'extract']);
