@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Alarm;
 use App\Models\Device;
 use App\Models\DeviceHistory;
+use App\Models\Notification;
 use App\Models\Revendeur;
 use Illuminate\Http\Request;
 
@@ -68,6 +69,7 @@ class AlarmController extends Controller
                 $device->update(['is_blocked' => true]);
                 DeviceHistory::record('blocked', $device->device_id, $device->name,
                     $device->revendeur, 'Device bloqué par une alarme.', $request->ip());
+                Notification::alarmBlocked($device, 'Alarme créée depuis l\'interface.');
             }
 
             $blockedNow = true;

@@ -8,6 +8,7 @@ use App\Models\Device;
 use App\Models\DeviceHistory;
 use App\Models\DeviceStat;
 use App\Models\DeviceStatSample;
+use App\Models\Notification;
 use App\Models\Revendeur;
 use Illuminate\Http\Request;
 
@@ -171,6 +172,7 @@ class DeviceCheckController extends Controller
             $device->update(['is_blocked' => true]);
             DeviceHistory::record('blocked', $device->device_id, $device->name,
                 $device->revendeur, 'Device bloqué automatiquement par une alarme.', $ip);
+            Notification::alarmBlocked($device, 'Blocage automatique à la connexion.');
         }
     }
 

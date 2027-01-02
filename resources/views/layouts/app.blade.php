@@ -31,7 +31,53 @@
                 </div>
             </div>
             <div class="flex items-center gap-4">
-                <button class="text-gray-500 hover:text-gray-700"><i class="fa-regular fa-bell"></i></button>
+                @php
+                    $unread = $unreadNotifications ?? 0;
+                    $items = $latestNotifications ?? collect();
+                @endphp
+                <div class="relative" id="notifications-wrapper">
+                    <button type="button" onclick="toggleNotifications()" class="relative text-gray-500 hover:text-gray-700 p-2 rounded-lg hover:bg-gray-50 transition" title="Notifications">
+                        <i class="fa-regular fa-bell text-lg"></i>
+                        @if($unread > 0)
+                            <span class="absolute top-0.5 right-0.5 bg-red-500 text-white text-[10px] font-bold rounded-full min-w-[16px] h-4 px-1 flex items-center justify-center leading-none">
+                                {{ $unread > 99 ? '99+' : $unread }}
+                            </span>
+                        @endif
+                    </button>
+                    <div id="notifications-dropdown" class="hidden absolute right-0 mt-2 w-80 bg-white border border-gray-200 rounded-xl shadow-lg z-40 overflow-hidden">
+                        <div class="flex items-center justify-between px-4 py-3 border-b border-gray-100">
+                            <span class="text-sm font-semibold text-gray-900">Notifications</span>
+                            @if($unread > 0)
+                                <form method="POST" action="{{ route('notifications.read-all') }}">
+                                    @csrf
+                                    <button type="submit" class="text-xs text-indigo-600 hover:text-indigo-700 font-medium">Tout marquer comme lu</button>
+                                </form>
+                            @endif
+                        </div>
+                        <div class="max-h-96 overflow-y-auto">
+                            @forelse($items as $notification)
+                                <div class="px-4 py-3 border-b border-gray-50 last:border-0 {{ $notification->is_unread ? 'bg-indigo-50/40' : '' }}">
+                                    <div class="flex items-start gap-2.5">
+                                        <i class="fa-solid fa-ban text-red-500 text-sm mt-0.5"></i>
+                                        <div class="flex-1 min-w-0">
+                                            <div class="text-sm font-medium text-gray-900">{{ $notification->title }}</div>
+                                            <div class="text-xs text-gray-600 mt-0.5 break-words">{{ $notification->message }}</div>
+                                            <div class="text-[11px] text-gray-400 mt-1">{{ $notification->created_at->diffForHumans() }}</div>
+                                        </div>
+                                        @if($notification->is_unread)
+                                            <span class="w-2 h-2 rounded-full bg-indigo-500 mt-1 flex-shrink-0"></span>
+                                        @endif
+                                    </div>
+                                </div>
+                            @empty
+                                <div class="px-4 py-10 text-center text-gray-400">
+                                    <i class="fa-regular fa-bell-slash text-2xl mb-1"></i>
+                                    <p class="text-sm">Aucune notification.</p>
+                                </div>
+                            @endforelse
+                        </div>
+                    </div>
+                </div>
                 <div class="flex items-center gap-2 cursor-pointer">
                     <div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center font-semibold text-sm">
                         {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
@@ -128,6 +174,27 @@
                     });
                 }
             });
+        });
+
+        // Cloche de notifications : ouverture / fermeture du menu deroulant.
+        function toggleNotifications() {
+            var dropdown = document.getElementById('notifications-dropdown');
+            if (dropdown) {
+                dropdown.classList.toggle('hidden');
+            }
+        }
+        document.addEventListener('click', function (e) {
+            var wrapper = document.getElementById('notifications-wrapper');
+            var dropdown = document.getElementById('notifications-dropdown');
+            if (wrapper && dropdown && ! wrapper.contains(e.target)) {
+                dropdown.classList.add('hidden');
+            }
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                var dropdown = document.getElementById('notifications-dropdown');
+                if (dropdown) { dropdown.classList.add('hidden'); }
+            }
         });
     </script>
 

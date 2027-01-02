@@ -8,6 +8,7 @@ use App\Http\Controllers\ClaudeCallController;
 use App\Http\Controllers\ClaudeSettingController;
 use App\Http\Controllers\DeviceController;
 use App\Http\Controllers\HistoryController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\RevendeurController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\StatisticsController;
@@ -40,6 +41,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/alarme', [AlarmController::class, 'index'])->name('alarms.index');
     Route::post('/alarme', [AlarmController::class, 'store'])->name('alarms.store');
     Route::delete('/alarme/{alarm}', [AlarmController::class, 'destroy'])->name('alarms.destroy');
+
+    // Notifications (cloche en en-tete).
+    Route::post('/notifications/read-all', [NotificationController::class, 'markAllRead'])->name('notifications.read-all');
 
     // Statistiques : tableau de bord (chiffres cles + pic de connexions).
     Route::get('/statistiques', [StatisticsController::class, 'index'])->name('statistics.index');
